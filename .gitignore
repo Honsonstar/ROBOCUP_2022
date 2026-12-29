@@ -1,0 +1,42 @@
+# Keil µVision user settings and target-specific output directories
+*.uvguix.*
+*.uvoptx
+*.uvprojx.bak
+*.uvoptx.bak
+*.uvgui.*
+*.iex
+*.crf
+*.axf
+*.hex
+*.map
+*.lst
+*.o
+*.d
+*.dep
+*.build_log.htm
+/firmware/chassis/MDK-ARM/chassis/
+/firmware/expand_board_f401/MDK-ARM/expand_board_f401/
+**/MDK-ARM/Objects/
+**/MDK-ARM/Listings/
+
+# STM32CubeMX local history and editor files
+.mxproject
+*.orig
+*.bak
+*.swp
+*.tmp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local checks and unpublished media
+__pycache__/
+*.py[cod]
+.venv/
+/build/
+/private/
+/robot.mp4
+/docs/awards/*
+!/docs/awards/2022-redacted.png
+!/docs/awards/2023-redacted.png

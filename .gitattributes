@@ -1,0 +1,10 @@
+* text=auto
+*.uvprojx text eol=crlf
+*.ioc text eol=crlf
+*.py text eol=lf
+*.md text eol=lf
+*.png binary
+*.gif binary
+*.mp4 binary
+firmware/**/Drivers/** linguist-vendored
+firmware/**/MDK-ARM/RTE/** linguist-generated
