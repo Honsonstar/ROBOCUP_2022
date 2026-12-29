@@ -8,7 +8,7 @@ if_catch_stepped = False  # 是否抓取阶梯平台标志位
 if_stack_transfer = False  # 是否倒垛
 if_claw_catch = False  # 抓取阶梯平台时是否合拢爪子
 if_loosen = False  # 是否松开爪子标志位
-if_catch_clumn = False  # 是否开始抓取立桩
+if_catch_column = False  # 是否开始抓取立桩
 
 
 # 摄像头识别颜色阈值
@@ -105,7 +105,6 @@ def uart_receive():
     global cmdbyte
     global statusbyte
     global endbyte
-    global if_catch
     global if_loosen
     global if_catch_stepped
     global if_catch_strip
@@ -114,9 +113,11 @@ def uart_receive():
     global aim_threshold
     global red_threshold
     global blue_threshold
-    global if_catch_clumn
-    if uart.any():
-        rec = uart.read()  # 读取参数
+    global if_catch_column
+    if uart.any() >= buffer_size:
+        rec = uart.read(buffer_size)
+        if not rec or len(rec) != buffer_size:
+            return
         print(rec[3])
         if (
             rec[0] == headbyte1
@@ -148,7 +149,7 @@ def uart_receive():
                 if_stack_transfer = True
                 return
             if rec[3] == 8:
-                if_catch_clum = True
+                if_catch_column = True
                 return
 
 
@@ -339,8 +340,8 @@ def stack_transfer():
 
 # 立桩抓取
 def clmn_catch():
-    global if_catch_clumn
-    if if_catch_clumn:
+    global if_catch_column
+    if if_catch_column:
         head.angle(35)
         # head.angle()   #mv垂直角度
         left_loosen()
@@ -351,7 +352,7 @@ def clmn_catch():
         while True:
             img = sensor.snapshot()
             if millis() - tnow > 9999:
-                if_catch_clumn = False
+                if_catch_column = False
                 catchFinished()
                 return
             blobs = img.find_blobs([aim_threshold], pixels_threshold=400, merge=True, margin=2)
@@ -363,7 +364,7 @@ def clmn_catch():
                     time.sleep(50)
                     if max_b[6] < 30 and max_b[6] > 0:
                         print("A区")
-                        if_catch_clumn = False
+                        if_catch_column = False
                         distingui_A()
                         # left_catch()
                         # time.sleep(50)
@@ -373,7 +374,7 @@ def clmn_catch():
                         return
                     elif max_b[6] < 90 and max_b[6] > 30:
                         print("B区")
-                        if_catch_clumn = False
+                        if_catch_column = False
                         distingui_B()
                         # left_catch()
                         # time.sleep(50)
@@ -383,7 +384,7 @@ def clmn_catch():
                         return
                     elif max_b[6] < 120 and max_b[6] > 90:
                         print("C区")
-                        if_catch_clumn = False
+                        if_catch_column = False
                         distingui_C()
                         # left_catch()
                         # time.sleep(50)
@@ -394,7 +395,7 @@ def clmn_catch():
                         return
                 elif max_b[6] < 158 and max_b[6] > 120:
                     print("D区")
-                    if_catch_clumn = False
+                    if_catch_column = False
                     distingui_D()
                     # left_catch()
                     # time.sleep(50)
@@ -404,7 +405,7 @@ def clmn_catch():
                     return
                 elif max_b[6] < 192 and max_b[6] > 158:
                     print("E区")
-                    if_catch_clumn = False
+                    if_catch_column = False
                     distingui_E()
                     # left_catch()
                     # time.sleep(50)
@@ -414,7 +415,7 @@ def clmn_catch():
                     return
                 elif max_b[6] < 220 and max_b[6] > 192:
                     print("F区")
-                    if_catch_clumn = False
+                    if_catch_column = False
                     distingui_F()
                     # left_catch()
                     # time.sleep(50)
@@ -424,7 +425,7 @@ def clmn_catch():
                     return
                 elif max_b[6] < 240 and max_b[6] > 220:
                     print("G区")
-                    if_catch_clumn = False
+                    if_catch_column = False
                     distingui_G()
                     # left_catch()
                     # time.sleep(50)
