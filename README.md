@@ -2,11 +2,11 @@
 
 ![Warehouse Sorting Robot · National Second Prize in both 2022 and 2023](docs/media/cover-en.png)
 
-<p align="center"><a href="docs/media/robot.mp4?raw=1"><b>▶ Run · 03:54</b></a> &nbsp;·&nbsp; <a href="#from-footage-to-firmware">Code</a> &nbsp;·&nbsp; <a href="#awards">Awards</a></p>
+<p align="center"><a href="docs/media/robot.mp4?raw=1"><b>▶ Demo · 03:54</b></a> &nbsp;·&nbsp; <a href="#from-footage-to-firmware">Code</a> &nbsp;·&nbsp; <a href="#awards">Awards</a></p>
 
 **How does a red ball find its shelf?** The robot collects balls from a stepped platform and a rotating disc. Each ball goes into a slot on a 12-position carousel. An RFID reader identifies the ball, and the controller records its slot. At the rack, the robot reads QR codes, selects the matching ball and moves it to the target shelf.
 
-<p align="center"><a href="docs/media/robot.mp4?raw=1"><img src="docs/media/demo.gif" width="560" alt="Accelerated highlights of the stepped platform, spinning disc, shelf placement and return"></a></p>
+<p align="center"><a href="docs/media/robot.mp4?raw=1"><img src="docs/media/demo-en.gif" width="560" alt="Accelerated highlights of the stepped platform, spinning disc, shelf placement and return"></a></p>
 
 <p align="center"><sub>2.4× highlights · <a href="docs/media/robot.mp4?raw=1">Download the full silent MP4</a> · 12.9 MiB</sub></p>
 
