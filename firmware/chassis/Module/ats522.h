@@ -3,27 +3,25 @@
 
 #include "usart.h"
 
-#define FRAMELEN 0    //framelen×Ö¶ÎËùÔÚÎ»ÖÃ
-#define CMDTYPE 1     //cmdtype×Ö¶ÎËùÔÚÎ»ÖÃ
-#define COMMAND 2     //cmd×Ö¶ÎËùÔÚÎ»ÖÃ
-#define STATUS 2      //status×Ö¶ÎËùÔÚÎ»ÖÃ
-#define LENGTH 3      //length×Ö¶ÎËùÔÚÎ»ÖÃ
-#define INFO 4        //info×Ö¶ÎÆğÊ¼Î»ÖÃ
+#define FRAMELEN 0 //framelenå­—æ®µæ‰€åœ¨ä½ç½®
+#define CMDTYPE 1  //cmdtypeå­—æ®µæ‰€åœ¨ä½ç½®
+#define COMMAND 2  //cmdå­—æ®µæ‰€åœ¨ä½ç½®
+#define STATUS 2   //statuså­—æ®µæ‰€åœ¨ä½ç½®
+#define LENGTH 3   //lengthå­—æ®µæ‰€åœ¨ä½ç½®
+#define INFO 4     //infoå­—æ®µèµ·å§‹ä½ç½®
 
-#define ETX 0X03      //Êı¾İÖ¡½áÊø·ûºÅ
-#define PRTCLEN 6     //Ö¡³¤µÈÓÚĞÅÏ¢³¤¶È¼Ó6
-#define ATS522_Tx_MAX_DATA_SIZE 54    //ATS522 ´«ÊäÊı¾İÖ¡×î´ó³¤¶È
-
+#define ETX 0X03                   //æ•°æ®å¸§ç»“æŸç¬¦å·
+#define PRTCLEN 6                  //å¸§é•¿ç­‰äºä¿¡æ¯é•¿åº¦åŠ 6
+#define ATS522_Tx_MAX_DATA_SIZE 54 //ATS522 ä¼ è¾“æ•°æ®å¸§æœ€å¤§é•¿åº¦
 
 typedef struct {
     UART_HandleTypeDef *huart;
     uint8_t blockdata[16];
     uint8_t ATQ;
     uint8_t UID[4];
-}ATS522_t;
+} ATS522_t;
 
 extern ATS522_t ats522;
-
 
 void receive_ats522_Init(ATS522_t *ats522);
 void receive_ats522_IRQ(ATS522_t *ats522);
@@ -40,4 +38,3 @@ uint8_t send_Read(void);
 uint8_t get_ball_id(void);
 
 #endif
-

@@ -1,54 +1,57 @@
 #include "turnover_steering.h"
 
-/* ¶¨ÒåÖÜ×ª¶æ»úµÄ½á¹¹ÌåÊý¾ÝÀàÐÍ */
+/* å®šä¹‰å‘¨è½¬èˆµæœºçš„ç»“æž„ä½“æ•°æ®ç±»åž‹ */
 Steering_t turnover_steering;
 
-
 /**********************************************************************************************************
-*º¯ Êý Ãû: Steering_Init
-*¹¦ÄÜËµÃ÷: ³õÊ¼»¯ÖÜ×ª¶æ»ú
-*ÐÎ    ²Î: ¶æ»ú½á¹¹Ìå    
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: Steering_Init
+*åŠŸèƒ½è¯´æ˜Ž: åˆå§‹åŒ–å‘¨è½¬èˆµæœº
+*å½¢    å‚: èˆµæœºç»“æž„ä½“
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void Steering_Init(Steering_t *turnover_steering){
-	turnover_steering->htim= &htim4;
-	turnover_steering->channel = TIM_CHANNEL_4;
-	turnover_steering->Pulse=0;
-	HAL_TIM_PWM_Start(turnover_steering->htim,turnover_steering->channel);
+void Steering_Init(Steering_t *turnover_steering)
+{
+    turnover_steering->htim = &htim4;
+    turnover_steering->channel = TIM_CHANNEL_4;
+    turnover_steering->Pulse = 0;
+    HAL_TIM_PWM_Start(turnover_steering->htim, turnover_steering->channel);
 }
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: Set_Steering_clockwise
-*¹¦ÄÜËµÃ÷: Éè¶¨ÖÜ×ª¶æ»úË³Ê±Õë×ª¶¯
-*ÐÎ    ²Î: ¶æ»ú½á¹¹Ìå   
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: Set_Steering_clockwise
+*åŠŸèƒ½è¯´æ˜Ž: è®¾å®šå‘¨è½¬èˆµæœºé¡ºæ—¶é’ˆè½¬åŠ¨
+*å½¢    å‚: èˆµæœºç»“æž„ä½“
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void Set_Steering_clockwise(Steering_t *turnover_steering){
-	turnover_steering->Pulse=1850;
-	__HAL_TIM_SET_COMPARE(turnover_steering->htim,turnover_steering->channel,turnover_steering->Pulse);
+void Set_Steering_clockwise(Steering_t *turnover_steering)
+{
+    turnover_steering->Pulse = 1850;
+    __HAL_TIM_SET_COMPARE(turnover_steering->htim, turnover_steering->channel,
+                          turnover_steering->Pulse);
 }
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: Set_Steering_clockwise
-*¹¦ÄÜËµÃ÷: Éè¶¨ÖÜ×ª¶æ»úÄæÊ±Õë×ª¶¯  
-*ÐÎ    ²Î: ¶æ»ú½á¹¹Ìå   
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: Set_Steering_clockwise
+*åŠŸèƒ½è¯´æ˜Ž: è®¾å®šå‘¨è½¬èˆµæœºé€†æ—¶é’ˆè½¬åŠ¨
+*å½¢    å‚: èˆµæœºç»“æž„ä½“
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void Set_Steering_anticlockwise(Steering_t *turnover_steering){
-	turnover_steering->Pulse=1150;
-	__HAL_TIM_SET_COMPARE(turnover_steering->htim,turnover_steering->channel,turnover_steering->Pulse);
+void Set_Steering_anticlockwise(Steering_t *turnover_steering)
+{
+    turnover_steering->Pulse = 1150;
+    __HAL_TIM_SET_COMPARE(turnover_steering->htim, turnover_steering->channel,
+                          turnover_steering->Pulse);
 }
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: Set_Steering_clockwise
-*¹¦ÄÜËµÃ÷: Éè¶¨ÖÜ×ª¶æ»úÍ£Ö¹
-*ÐÎ    ²Î: ¶æ»ú½á¹¹Ìå   
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: Set_Steering_clockwise
+*åŠŸèƒ½è¯´æ˜Ž: è®¾å®šå‘¨è½¬èˆµæœºåœæ­¢
+*å½¢    å‚: èˆµæœºç»“æž„ä½“
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void Set_Steering_stop(Steering_t *turnover_steering){
-	turnover_steering->Pulse=1500;
-	__HAL_TIM_SET_COMPARE(turnover_steering->htim,turnover_steering->channel,turnover_steering->Pulse);
+void Set_Steering_stop(Steering_t *turnover_steering)
+{
+    turnover_steering->Pulse = 1500;
+    __HAL_TIM_SET_COMPARE(turnover_steering->htim, turnover_steering->channel,
+                          turnover_steering->Pulse);
 }
-
-
-

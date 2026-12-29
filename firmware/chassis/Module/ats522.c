@@ -4,112 +4,110 @@
 /***************************  date:2021 08    *************************/
 /*                  */
 
-/* ats522´«»ØÊý¾Ý°ü×î´óÐÅÏ¢³¤¶È */
+/* ats522ä¼ å›žæ•°æ®åŒ…æœ€å¤§ä¿¡æ¯é•¿åº¦ */
 #define ATS522_Rx_MAX_DATA_SIZE 54
 
-/* Êý¾ÝÖ¡»º³åÇø¿Õ¼ä½»ÌæÊ¹ÓÃ */
+/* æ•°æ®å¸§ç¼“å†²åŒºç©ºé—´äº¤æ›¿ä½¿ç”¨ */
 #define ATS522_Rx_SPACE_SIZE 2
 
-/* Æ¹ÅÒ»º³åÇø*/
+/* ä¹’ä¹“ç¼“å†²åŒº*/
 uint8_t ATS522_Rx_BUF[ATS522_Rx_SPACE_SIZE][ATS522_Rx_MAX_DATA_SIZE] = {0};
 uint8_t ATS522_Rx_BUF_UPADTED = 0;
 uint8_t ATS522_Rx_bit = 0;
 
-/* ¶¨Òåats522ÐÅÏ¢½á¹¹Ìå */
+/* å®šä¹‰ats522ä¿¡æ¯ç»“æž„ä½“ */
 ATS522_t ats522;
 
-/* ·¢ËÍÊý¾Ý»º³åÇø */
+/* å‘é€æ•°æ®ç¼“å†²åŒº */
 uint8_t ATS522_Tx_BUF[ATS522_Tx_MAX_DATA_SIZE];
 
-/* ·¢ËÍÃüÁîÁ÷³Ì */
+/* å‘é€å‘½ä»¤æµç¨‹ */
 static enum {
     Request,
     Anticoll,
     Select,
     Authkey,
     Read,
-}Txstate = Request;
+} Txstate = Request;
 
 /**********************************************************************
-  * º¯ÊýÃû£ºreceive_ats522_Init
-  * ÃèÊö: ³õÊ¼»¯´®¿Ú8 DMA
-  * ²ÎÊý£ºats522ÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šreceive_ats522_Init
+  * æè¿°: åˆå§‹åŒ–ä¸²å£8 DMA
+  * å‚æ•°ï¼šats522ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
-void receive_ats522_Init(ATS522_t *ats522){
-	ats522->huart=&huart8;
-	HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart,(uint8_t *)&ATS522_Rx_BUF, 108);
+void receive_ats522_Init(ATS522_t *ats522)
+{
+    ats522->huart = &huart8;
+    HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart, (uint8_t *)&ATS522_Rx_BUF, 108);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºreceive_ats522_IRQ
-  * ÃèÊö: ´®¿ÚDMAÖÐ¶Ï  ÀûÓÃÆ¹ÅÒ»º³åÇø½ÓÊÕats522´«»ØÐÅÏ¢
-  * ²ÎÊý£ºats522ÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šreceive_ats522_IRQ
+  * æè¿°: ä¸²å£DMAä¸­æ–­  åˆ©ç”¨ä¹’ä¹“ç¼“å†²åŒºæŽ¥æ”¶ats522ä¼ å›žä¿¡æ¯
+  * å‚æ•°ï¼šats522ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
-void receive_ats522_IRQ(ATS522_t *ats522){
-	ATS522_Rx_bit++;
-    ATS522_Rx_bit = ATS522_Rx_bit&1;         //Ã¿´ÎDMA½ÓÊÕÊý¾Ý´æ´¢Î»ÖÃ¶¼ÔÚ±ä»¯
-	ATS522_Rx_BUF_UPADTED = 1;
-    HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart,(uint8_t *)&ATS522_Rx_BUF[ATS522_Rx_bit], 108);
-//    for(int i=0;i<(ATS522_Rx_BUF[ATS522_Rx_bit][FRAMELEN]);i++) {
-//        printf("%x  ",ATS522_Rx_BUF[ATS522_Rx_bit][i]);
-//    }
-//    printf("\r\n");
+void receive_ats522_IRQ(ATS522_t *ats522)
+{
+    ATS522_Rx_bit++;
+    ATS522_Rx_bit = ATS522_Rx_bit & 1; //æ¯æ¬¡DMAæŽ¥æ”¶æ•°æ®å­˜å‚¨ä½ç½®éƒ½åœ¨å˜åŒ–
+    ATS522_Rx_BUF_UPADTED = 1;
+    HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart, (uint8_t *)&ATS522_Rx_BUF[ATS522_Rx_bit], 108);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºGet_ats522
-  * ÃèÊö: ½âÎöats522Ó¦´ð´«»ØÐÅÏ¢
-  * ²ÎÊý£ºats522ÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šGet_ats522
+  * æè¿°: è§£æžats522åº”ç­”ä¼ å›žä¿¡æ¯
+  * å‚æ•°ï¼šats522ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 void Get_ats522(ATS522_t *ats522)
 {
-    uint8_t pos = (ATS522_Rx_bit+1)&1;  //ÇÐ»»µ½´ËÊ±Ã»ÓÐ½øÐÐ½ÓÊÕÈÎÎñµÄÊý×é¿Õ¼ä
-	uint8_t bcc = 0;
-    if(ATS522_Rx_BUF_UPADTED == 1) {
-        if(ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN]-1] == ETX) {     //Ö¡Î²Ð£Ñé
-            //printf("hhh\r\n");
-            if(ATS522_Rx_BUF[pos][FRAMELEN] ==ATS522_Rx_BUF[pos][LENGTH] + PRTCLEN) {       //Ö¡³¤Ð£Ñé
-                //printf("hhh\r\n");
-                /* ¼ÆËãÐ£ÑéºÍ */
-                for(int i=0;i<(ATS522_Rx_BUF[pos][FRAMELEN]-2);i++) {
+    uint8_t pos = (ATS522_Rx_bit + 1) & 1; //åˆ‡æ¢åˆ°æ­¤æ—¶æ²¡æœ‰è¿›è¡ŒæŽ¥æ”¶ä»»åŠ¡çš„æ•°ç»„ç©ºé—´
+    uint8_t bcc = 0;
+    if (ATS522_Rx_BUF_UPADTED == 1) {
+        if (ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN] - 1] == ETX) { //å¸§å°¾æ ¡éªŒ
+            if (ATS522_Rx_BUF[pos][FRAMELEN] == ATS522_Rx_BUF[pos][LENGTH] + PRTCLEN) { //å¸§é•¿æ ¡éªŒ
+                /* è®¡ç®—æ ¡éªŒå’Œ */
+                for (int i = 0; i < (ATS522_Rx_BUF[pos][FRAMELEN] - 2); i++) {
                     bcc ^= ATS522_Rx_BUF[pos][i];
                 }
-                //printf("%x\r\n",(~bcc)&0xFF);
-                
-                if(ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN]-2] == ((~bcc)&0xFF)) {          //Ð£ÑéºÍÍ¨¹ý
-                    //printf("hhh\r\n");
-                    if(ATS522_Rx_BUF[pos][CMDTYPE] == 0X02) {               //·µ»ØµÄÀàÐÍÊÇ×´Ì¬ÀàÐÍ
-                        
-                        //printf("hhh\r\n");
-                        /* ÇëÇóÓ¦´ð  ½âÎö»ñµÃATQ */
-                        if(ATS522_Tx_BUF[COMMAND] == 'A') {                 
-                            ats522->ATQ = (ATS522_Rx_BUF[pos][INFO]) | (ATS522_Rx_BUF[pos][INFO+1]<<8);
+
+                if (ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN] - 2] ==
+                    ((~bcc) & 0xFF)) {                         //æ ¡éªŒå’Œé€šè¿‡
+                    if (ATS522_Rx_BUF[pos][CMDTYPE] == 0X02) { //è¿”å›žçš„ç±»åž‹æ˜¯çŠ¶æ€ç±»åž‹
+
+                        /* è¯·æ±‚åº”ç­”  è§£æžèŽ·å¾—ATQ */
+                        if (ATS522_Tx_BUF[COMMAND] == 'A') {
+                            ats522->ATQ =
+                                (ATS522_Rx_BUF[pos][INFO]) | (ATS522_Rx_BUF[pos][INFO + 1] << 8);
                         }
-                        
-                        /* ·ÀÅö×²Ó¦´ð ½âÎö»ñµÃÐòÁÐºÅUID */
-                        if(ATS522_Tx_BUF[COMMAND] == 'B') {
-                            for(int i=0;i<4;i++) {
-                                ats522->UID[3-i] = ATS522_Rx_BUF[pos][INFO+3-i];
-                            }
-                        }
-                        
-                        /* Ñ¡ÔñÓ¦´ð ÎÞÐè½âÎö·µ»ØÊý¾Ý */
-                        if(ATS522_Tx_BUF[COMMAND] == 'C') {}
-                            
-                        /* Ö¤ÊµÓ¦´ð ÎÞÐè½âÎö·µ»ØÊý¾Ý */    
-                        if(ATS522_Tx_BUF[COMMAND] == 'F') {}
-                            
-                        /* ¶ÁÈ¡Ó¦´ð ½âÎö»ñµÃ¿éÊý¾Ý */    
-                        if(ATS522_Tx_BUF[COMMAND] == 'G'&&(ATS522_Rx_BUF[pos][FRAMELEN] == 0x16)) {
-                            for(int i=0;i<16;i++) {
-                                ats522->blockdata[i] = ATS522_Rx_BUF[pos][INFO+i];      
+
+                        /* é˜²ç¢°æ’žåº”ç­” è§£æžèŽ·å¾—åºåˆ—å·UID */
+                        if (ATS522_Tx_BUF[COMMAND] == 'B') {
+                            for (int i = 0; i < 4; i++) {
+                                ats522->UID[3 - i] = ATS522_Rx_BUF[pos][INFO + 3 - i];
                             }
                         }
 
-                        ATS522_Rx_BUF_UPADTED = 0;        
+                        /* é€‰æ‹©åº”ç­” æ— éœ€è§£æžè¿”å›žæ•°æ® */
+                        if (ATS522_Tx_BUF[COMMAND] == 'C') {
+                        }
+
+                        /* è¯å®žåº”ç­” æ— éœ€è§£æžè¿”å›žæ•°æ® */
+                        if (ATS522_Tx_BUF[COMMAND] == 'F') {
+                        }
+
+                        /* è¯»å–åº”ç­” è§£æžèŽ·å¾—å—æ•°æ® */
+                        if (ATS522_Tx_BUF[COMMAND] == 'G' &&
+                            (ATS522_Rx_BUF[pos][FRAMELEN] == 0x16)) {
+                            for (int i = 0; i < 16; i++) {
+                                ats522->blockdata[i] = ATS522_Rx_BUF[pos][INFO + i];
+                            }
+                        }
+
+                        ATS522_Rx_BUF_UPADTED = 0;
                     }
                 }
             }
@@ -117,166 +115,163 @@ void Get_ats522(ATS522_t *ats522)
     }
 }
 
-
 /**********************************************************************
-  * º¯ÊýÃû£ºClear_SendBUF
-  * ÃèÊö: ½«ats522·¢ËÍÊý¾Ý»º³åÇøÈ«²¿ÇåÁã   
-  * ²ÎÊý£ºats522·¢ËÍÊý¾Ý»º³åÇø
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šClear_SendBUF
+  * æè¿°: å°†ats522å‘é€æ•°æ®ç¼“å†²åŒºå…¨éƒ¨æ¸…é›¶
+  * å‚æ•°ï¼šats522å‘é€æ•°æ®ç¼“å†²åŒº
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
-void Clear_SendBUF(uint8_t *buf) 
+void Clear_SendBUF(uint8_t *buf)
 {
-	for(int i=0;i<ATS522_Tx_MAX_DATA_SIZE;i++) {
+    for (int i = 0; i < ATS522_Tx_MAX_DATA_SIZE; i++) {
         buf[i] = 0;
     }
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºsend_Request
-  * ÃèÊö:Ïòats522Ä£¿é·¢ËÍÇëÇóÖ¸Áî    
-  * ²ÎÊý£ºÎÞ
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šsend_Request
+  * æè¿°:å‘ats522æ¨¡å—å‘é€è¯·æ±‚æŒ‡ä»¤
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 uint8_t send_Request()
 {
     char BCC = 0;
     ATS522_Tx_BUF[CMDTYPE] = 0x02;
     ATS522_Tx_BUF[COMMAND] = 'A';
-    ATS522_Tx_BUF[LENGTH] = 0x01;  
-    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN; 
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-1] = ETX;
+    ATS522_Tx_BUF[LENGTH] = 0x01;
+    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN;
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 1] = ETX;
     ATS522_Tx_BUF[INFO] = 0x52;
-    
-    for(int i = 0;i < (ATS522_Tx_BUF[FRAMELEN] - 2);i++) {
+
+    for (int i = 0; i < (ATS522_Tx_BUF[FRAMELEN] - 2); i++) {
         BCC ^= ATS522_Tx_BUF[i];
     }
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-2] = ~BCC;
-    
-    return HAL_UART_Transmit(&huart8,ATS522_Tx_BUF,ATS522_Tx_BUF[FRAMELEN],1000);
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 2] = ~BCC;
+
+    return HAL_UART_Transmit(&huart8, ATS522_Tx_BUF, ATS522_Tx_BUF[FRAMELEN], 1000);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºsend_Anticoll
-  * ÃèÊö:Ïòats522Ä£¿é·¢ËÍ·ÀÅö×²Ö¸Áî    
-  * ²ÎÊý£ºÎÞ
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šsend_Anticoll
+  * æè¿°:å‘ats522æ¨¡å—å‘é€é˜²ç¢°æ’žæŒ‡ä»¤
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 uint8_t send_Anticoll()
 {
     char BCC = 0;
     ATS522_Tx_BUF[CMDTYPE] = 0x02;
     ATS522_Tx_BUF[COMMAND] = 'B';
-    ATS522_Tx_BUF[LENGTH] = 0x02;  
-    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN; 
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-1] = ETX;
+    ATS522_Tx_BUF[LENGTH] = 0x02;
+    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN;
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 1] = ETX;
     ATS522_Tx_BUF[INFO] = 0x93;
-    ATS522_Tx_BUF[INFO+1] = 0x00;
-    
-    for(int i = 0;i < (ATS522_Tx_BUF[FRAMELEN] - 2);i++) {
+    ATS522_Tx_BUF[INFO + 1] = 0x00;
+
+    for (int i = 0; i < (ATS522_Tx_BUF[FRAMELEN] - 2); i++) {
         BCC ^= ATS522_Tx_BUF[i];
     }
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-2] = ~BCC;
-    
-    return HAL_UART_Transmit(&huart8,ATS522_Tx_BUF,ATS522_Tx_BUF[FRAMELEN],1000);
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 2] = ~BCC;
+
+    return HAL_UART_Transmit(&huart8, ATS522_Tx_BUF, ATS522_Tx_BUF[FRAMELEN], 1000);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºsend_Select
-  * ÃèÊö:Ïòats522Ä£¿é·¢ËÍÑ¡ÔñÖ¸Áî    
-  * ²ÎÊý£ºÎÞ
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šsend_Select
+  * æè¿°:å‘ats522æ¨¡å—å‘é€é€‰æ‹©æŒ‡ä»¤
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 uint8_t send_Select(ATS522_t *ats522)
 {
     char BCC = 0;
     ATS522_Tx_BUF[CMDTYPE] = 0x02;
     ATS522_Tx_BUF[COMMAND] = 'C';
-    ATS522_Tx_BUF[LENGTH] = 0x05;  
-    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN; 
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-1] = ETX;
+    ATS522_Tx_BUF[LENGTH] = 0x05;
+    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN;
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 1] = ETX;
     ATS522_Tx_BUF[INFO] = 0X93;
-    
-    /* ÐòÁÐºÅ */
-    ATS522_Tx_BUF[INFO+1] = ats522->UID[0];
-    ATS522_Tx_BUF[INFO+2] = ats522->UID[1];
-    ATS522_Tx_BUF[INFO+3] = ats522->UID[2];
-    ATS522_Tx_BUF[INFO+4] = ats522->UID[3];
-    
-    
-    for(int i = 0;i < (ATS522_Tx_BUF[FRAMELEN] - 2);i++) {
+
+    /* åºåˆ—å· */
+    ATS522_Tx_BUF[INFO + 1] = ats522->UID[0];
+    ATS522_Tx_BUF[INFO + 2] = ats522->UID[1];
+    ATS522_Tx_BUF[INFO + 3] = ats522->UID[2];
+    ATS522_Tx_BUF[INFO + 4] = ats522->UID[3];
+
+    for (int i = 0; i < (ATS522_Tx_BUF[FRAMELEN] - 2); i++) {
         BCC ^= ATS522_Tx_BUF[i];
     }
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-2] = ~BCC;
-    
-    return HAL_UART_Transmit(&huart8,ATS522_Tx_BUF,ATS522_Tx_BUF[FRAMELEN],1000);
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 2] = ~BCC;
+
+    return HAL_UART_Transmit(&huart8, ATS522_Tx_BUF, ATS522_Tx_BUF[FRAMELEN], 1000);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºsend_Authkey
-  * ÃèÊö:Ïòats522Ä£¿é·¢ËÍÖ¤ÊµÖ¸Áî    
-  * ²ÎÊý£ºats522ÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šsend_Authkey
+  * æè¿°:å‘ats522æ¨¡å—å‘é€è¯å®žæŒ‡ä»¤
+  * å‚æ•°ï¼šats522ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 uint8_t send_Authkey(ATS522_t *ats522)
 {
     char BCC = 0;
     ATS522_Tx_BUF[CMDTYPE] = 0x02;
     ATS522_Tx_BUF[COMMAND] = 'F';
-    ATS522_Tx_BUF[LENGTH] = 0x0C;  
-    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN; 
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-1] = ETX;
-    ATS522_Tx_BUF[INFO] = 0x60;                              //ÃÜÔ¿ÀàÐÍA
-    
-    /* ÐòÁÐºÅ */
-    ATS522_Tx_BUF[INFO+1] = ats522->UID[0];
-    ATS522_Tx_BUF[INFO+2] = ats522->UID[1];
-    ATS522_Tx_BUF[INFO+3] = ats522->UID[2];
-    ATS522_Tx_BUF[INFO+4] = ats522->UID[3];
-    
-    /* ÃÜÔ¿A */
-    ATS522_Tx_BUF[INFO+5] = 0xFF;
-    ATS522_Tx_BUF[INFO+6] = 0xFF;
-    ATS522_Tx_BUF[INFO+7] = 0xFF;
-    ATS522_Tx_BUF[INFO+8] = 0xFF;
-    ATS522_Tx_BUF[INFO+9] = 0xFF;
-    ATS522_Tx_BUF[INFO+10] = 0xFF;
-    
-    /* ¿éÇø */
-    ATS522_Tx_BUF[INFO+11] = 0x01;
-    
-    for(int i = 0;i < (ATS522_Tx_BUF[FRAMELEN] - 2);i++) {
+    ATS522_Tx_BUF[LENGTH] = 0x0C;
+    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN;
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 1] = ETX;
+    ATS522_Tx_BUF[INFO] = 0x60; //å¯†é’¥ç±»åž‹A
+
+    /* åºåˆ—å· */
+    ATS522_Tx_BUF[INFO + 1] = ats522->UID[0];
+    ATS522_Tx_BUF[INFO + 2] = ats522->UID[1];
+    ATS522_Tx_BUF[INFO + 3] = ats522->UID[2];
+    ATS522_Tx_BUF[INFO + 4] = ats522->UID[3];
+
+    /* å¯†é’¥A */
+    ATS522_Tx_BUF[INFO + 5] = 0xFF;
+    ATS522_Tx_BUF[INFO + 6] = 0xFF;
+    ATS522_Tx_BUF[INFO + 7] = 0xFF;
+    ATS522_Tx_BUF[INFO + 8] = 0xFF;
+    ATS522_Tx_BUF[INFO + 9] = 0xFF;
+    ATS522_Tx_BUF[INFO + 10] = 0xFF;
+
+    /* å—åŒº */
+    ATS522_Tx_BUF[INFO + 11] = 0x01;
+
+    for (int i = 0; i < (ATS522_Tx_BUF[FRAMELEN] - 2); i++) {
         BCC ^= ATS522_Tx_BUF[i];
     }
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-2] = ~BCC;
-    
-    return HAL_UART_Transmit(&huart8,ATS522_Tx_BUF,ATS522_Tx_BUF[FRAMELEN],1000);
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 2] = ~BCC;
+
+    return HAL_UART_Transmit(&huart8, ATS522_Tx_BUF, ATS522_Tx_BUF[FRAMELEN], 1000);
 }
 
-
 /**********************************************************************
-  * º¯ÊýÃû£ºsend_Read
-  * ÃèÊö:Ïòats522Ä£¿é·¢ËÍ¶ÁÈ¡Ö¸Áî    
-  * ²ÎÊý£ºÎÞ
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šsend_Read
+  * æè¿°:å‘ats522æ¨¡å—å‘é€è¯»å–æŒ‡ä»¤
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 uint8_t send_Read()
 {
     char BCC = 0;
     ATS522_Tx_BUF[CMDTYPE] = 0x02;
     ATS522_Tx_BUF[COMMAND] = 'G';
-    ATS522_Tx_BUF[LENGTH] = 0x01;  
-    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN; 
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-1] = ETX;
-    
-    /* ¶ÁÈ¡¿éÇø */
-    ATS522_Tx_BUF[INFO] = 0x01;                              
-    
-    for(int i = 0;i < (ATS522_Tx_BUF[FRAMELEN] - 2);i++) {
+    ATS522_Tx_BUF[LENGTH] = 0x01;
+    ATS522_Tx_BUF[FRAMELEN] = ATS522_Tx_BUF[LENGTH] + PRTCLEN;
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 1] = ETX;
+
+    /* è¯»å–å—åŒº */
+    ATS522_Tx_BUF[INFO] = 0x01;
+
+    for (int i = 0; i < (ATS522_Tx_BUF[FRAMELEN] - 2); i++) {
         BCC ^= ATS522_Tx_BUF[i];
     }
-    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN]-2] = ~BCC;
-    
-    return HAL_UART_Transmit(&huart8,ATS522_Tx_BUF,ATS522_Tx_BUF[FRAMELEN],1000);
+    ATS522_Tx_BUF[ATS522_Tx_BUF[FRAMELEN] - 2] = ~BCC;
+
+    return HAL_UART_Transmit(&huart8, ATS522_Tx_BUF, ATS522_Tx_BUF[FRAMELEN], 1000);
 }
 
 uint8_t get_ball_id()
@@ -284,7 +279,7 @@ uint8_t get_ball_id()
     Clear_SendBUF(ATS522_Tx_BUF);
     send_Request();
     HAL_Delay(110);
-    
+
     Clear_SendBUF(ATS522_Tx_BUF);
     send_Anticoll();
     HAL_Delay(110);
@@ -294,17 +289,15 @@ uint8_t get_ball_id()
     send_Select(&ats522);
     HAL_Delay(110);
     Get_ats522(&ats522);
-    
+
     Clear_SendBUF(ATS522_Tx_BUF);
     send_Authkey(&ats522);
     HAL_Delay(110);
     Get_ats522(&ats522);
-    
+
     Clear_SendBUF(ATS522_Tx_BUF);
     send_Read();
     HAL_Delay(110);
     Get_ats522(&ats522);
     return ats522.blockdata[0];
 }
-
-

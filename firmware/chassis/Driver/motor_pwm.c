@@ -1,20 +1,19 @@
 #include "motor_pwm.h"
 
-/* PWM¶¯Á¦×î´óÖµ */
+/* PWMåŠ¨åŠ›æœ€å¤§å€¼ */
 #define MOTOR_SPEED_MAX 10000
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: motor_set_speed
-*¹¦ÄÜËµÃ÷: ½«pwm_pluse¸³Öµ¸ømotor½á¹¹ÌåÖÐµÄspeed ²¢ÏòÆäÍ¨µÀ×¢Èë¶¯Á¦
-*ÐÎ    ²Î: motor½á¹¹ÌåµÄµØÖ·   ¶¯Á¦
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: motor_set_speed
+*åŠŸèƒ½è¯´æ˜Ž: å°†pwm_pluseèµ‹å€¼ç»™motorç»“æž„ä½“ä¸­çš„speed å¹¶å‘å…¶é€šé“æ³¨å…¥åŠ¨åŠ›
+*å½¢    å‚: motorç»“æž„ä½“çš„åœ°å€   åŠ¨åŠ›
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
 void set_motor_speed(motor_t *motor, int32_t speed)
 {
     int32_t ccr = 0;
 
-    if (speed >= 0)
-    {
+    if (speed >= 0) {
         if (speed > MOTOR_SPEED_MAX)
             ccr = MOTOR_SPEED_MAX;
         else
@@ -26,8 +25,7 @@ void set_motor_speed(motor_t *motor, int32_t speed)
         __HAL_TIM_SET_COMPARE(motor->htim_pwm, motor->channel_B, 0);
     }
 
-    else if (speed < 0)
-    {
+    else if (speed < 0) {
         if (speed < -MOTOR_SPEED_MAX)
             ccr = MOTOR_SPEED_MAX;
         else

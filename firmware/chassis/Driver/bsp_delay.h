@@ -1,6 +1,4 @@
-//
 // Created by luohx on 2020/9/25.
-//
 
 #ifndef FIRMWARE_CLION_BSP_BSP_DELAY_H_
 #define FIRMWARE_CLION_BSP_BSP_DELAY_H_

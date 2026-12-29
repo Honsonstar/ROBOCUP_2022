@@ -3,21 +3,20 @@
 
 #include "tim.h"
 
-/* µç»úĞÅÏ¢½á¹¹ÌåÊı¾İ */
-typedef struct
-{
-    TIM_HandleTypeDef *htim_pwm;          //Ìá¹©PWM¶¨Ê±Æ÷
-    uint32_t channel_A;                   //PWM_AÍ¨µÀ
-    uint32_t channel_B;					  //PWM_BÍ¨µÀ
-    int32_t speed;                        //PWM²¨Öµ
+/* ç”µæœºä¿¡æ¯ç»“æ„ä½“æ•°æ® */
+typedef struct {
+    TIM_HandleTypeDef *htim_pwm; //æä¾›PWMå®šæ—¶å™¨
+    uint32_t channel_A;          //PWM_Aé€šé“
+    uint32_t channel_B;          //PWM_Bé€šé“
+    int32_t speed;               //PWMæ³¢å€¼
 
-    TIM_HandleTypeDef *htim_ic;           //ÊäÈë²¶»ñ¶¨Ê±Æ÷
-    uint32_t ic_channel;				  //ÊäÈë²¶»ñÍ¨µÀ
-    GPIO_TypeDef *IC_GPIO_Port_v;         //¼ì²âµçÆ½±ä»¯GPIO¿Ú
+    TIM_HandleTypeDef *htim_ic;   //è¾“å…¥æ•è·å®šæ—¶å™¨
+    uint32_t ic_channel;          //è¾“å…¥æ•è·é€šé“
+    GPIO_TypeDef *IC_GPIO_Port_v; //æ£€æµ‹ç”µå¹³å˜åŒ–GPIOå£
     uint16_t IC_Pin_v;
 
-    uint16_t updata;                      //¶¨Ê±Æ÷¼ÆÊıÒç³ö´ÎÊıÍ³¼Æ
-    int32_t freq;                         //×ªËÙ
+    uint16_t updata; //å®šæ—¶å™¨è®¡æ•°æº¢å‡ºæ¬¡æ•°ç»Ÿè®¡
+    int32_t freq;    //è½¬é€Ÿ
 } motor_t;
 
 extern motor_t motor1;
@@ -25,7 +24,7 @@ extern motor_t motor2;
 extern motor_t motor3;
 extern motor_t motor4;
 
-/* µç»ú³õÊ¼»¯ÓëÊ¹ÄÜ */
+/* ç”µæœºåˆå§‹åŒ–ä¸ä½¿èƒ½ */
 void motor1_Enable(motor_t *motor);
 void motor2_Enable(motor_t *motor);
 void motor3_Enable(motor_t *motor);

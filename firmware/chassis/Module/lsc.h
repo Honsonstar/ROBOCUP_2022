@@ -3,8 +3,8 @@
 
 #include "usart.h"
 
-void cmd_action_group_run(uint8_t action_group,uint16_t number);
-void cmd_action_group_speed(uint8_t action_group,uint16_t speed);
+void cmd_action_group_run(uint8_t action_group, uint16_t number);
+void cmd_action_group_speed(uint8_t action_group, uint16_t speed);
 void cmd_action_group_stop(void);
 void servogroup_InitInit(void);
 void servogroup_Init(void);
@@ -41,7 +41,6 @@ void stack_transfer_back_3(void);
 void stack_transfer_back_2(void);
 void stack_transfer_back_1(void);
 
-
 void distinguish_staketask(void);
 void catch_staketask_A(void);
 void put_staketask_A(void);
@@ -61,4 +60,4 @@ void put_staketask_G(void);
 void servogroup_disc_to_storehouse_blue(void);
 void servogroup_catch_disc_blue(void);
 
-#endif 
+#endif

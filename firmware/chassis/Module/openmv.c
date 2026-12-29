@@ -1,83 +1,76 @@
 #include "openmv.h"
 #include "bsp_delay.h"
 
-#define HeadByte1  0x2C      //´«ÊäÊı¾İÖ¡Ö¡Í·1
-#define HeadByte2  0x12      //´«ÊäÊı¾İÖ¡Ö¡Í·2
-#define CmdByte    0x01      //´«ÊäÊı¾İÖ¡ÃüÁîÖ¡
-#define StatusByte 0x02      //´«ÊäÊı¾İÖ¡×´Ì¬Ö¡
-#define EndByte    0x5B      //´«ÊäÊı¾İÖ¡Ö¡Î²
+#define HeadByte1 0x2C  //ä¼ è¾“æ•°æ®å¸§å¸§å¤´1
+#define HeadByte2 0x12  //ä¼ è¾“æ•°æ®å¸§å¸§å¤´2
+#define CmdByte 0x01    //ä¼ è¾“æ•°æ®å¸§å‘½ä»¤å¸§
+#define StatusByte 0x02 //ä¼ è¾“æ•°æ®å¸§çŠ¶æ€å¸§
+#define EndByte 0x5B    //ä¼ è¾“æ•°æ®å¸§å¸§å°¾
 
-/* ¶¨ÒåopenmvĞÅÏ¢½á¹¹Ìå */
+/* å®šä¹‰openmvä¿¡æ¯ç»“æ„ä½“ */
 OPENMV_t openmv;
 
-/* Êı¾İ°ü×î´óĞÅÏ¢³¤¶È */
+/* æ•°æ®åŒ…æœ€å¤§ä¿¡æ¯é•¿åº¦ */
 #define OPENMV_Rx_MAX_DATA_SIZE 6
 
-/* Êı¾İÖ¡»º³åÇø¿Õ¼ä½»ÌæÊ¹ÓÃ */
+/* æ•°æ®å¸§ç¼“å†²åŒºç©ºé—´äº¤æ›¿ä½¿ç”¨ */
 #define OPENMV_Rx_SPACE_SIZE 2
 
-/* Æ¹ÅÒ»º³åÇø*/
+/* ä¹’ä¹“ç¼“å†²åŒº*/
 uint8_t OPENMV_Rx_BUF[OPENMV_Rx_SPACE_SIZE][OPENMV_Rx_MAX_DATA_SIZE] = {0};
 uint8_t OPENMV_Rx_BUF_UPADTED = 0;
 uint8_t OPENMV_Rx_bit = 0;
 
-
 /**********************************************************************
-  * º¯ÊıÃû£ºreceive_openmv_Init
-  * ÃèÊö: ³õÊ¼»¯´®¿Ú7 DMA
-  * ²ÎÊı£ºopenmvĞÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šreceive_openmv_Init
+  * æè¿°: åˆå§‹åŒ–ä¸²å£7 DMA
+  * å‚æ•°ï¼šopenmvä¿¡æ¯ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void receive_openmv_Init(OPENMV_t *openmv){
-	openmv->huart=&huart7;
-	HAL_UARTEx_ReceiveToIdle_DMA(openmv->huart,(uint8_t *)&OPENMV_Rx_BUF, 12);
-}
-
-
-/**********************************************************************
-  * º¯ÊıÃû£ºreceive_openmv_IRQ
-  * ÃèÊö: ´®¿ÚDMAÖĞ¶Ï  ÀûÓÃÆ¹ÅÒ»º³åÇø½ÓÊÕopenmv´«»ØĞÅÏ¢
-  * ²ÎÊı£ºopenmvĞÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
-***********************************************************************/
-void receive_openmv_IRQ(OPENMV_t *openmv){
-	OPENMV_Rx_bit++;
-    OPENMV_Rx_bit = OPENMV_Rx_bit&1;         //Ã¿´ÎDMA½ÓÊÕÊı¾İ´æ´¢Î»ÖÃ¶¼ÔÚ±ä»¯
-	OPENMV_Rx_BUF_UPADTED=1;
-    HAL_UARTEx_ReceiveToIdle_DMA(openmv->huart,(uint8_t *)&OPENMV_Rx_BUF[OPENMV_Rx_bit], 12);
+void receive_openmv_Init(OPENMV_t *openmv)
+{
+    openmv->huart = &huart7;
+    HAL_UARTEx_ReceiveToIdle_DMA(openmv->huart, (uint8_t *)&OPENMV_Rx_BUF, 12);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºGet_openmv
-  * ÃèÊö: ½âÎö³öopenmv·¢»ØµÄ×´Ì¬
-  * ²ÎÊı£ºopenmvĞÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šreceive_openmv_IRQ
+  * æè¿°: ä¸²å£DMAä¸­æ–­  åˆ©ç”¨ä¹’ä¹“ç¼“å†²åŒºæ¥æ”¶openmvä¼ å›ä¿¡æ¯
+  * å‚æ•°ï¼šopenmvä¿¡æ¯ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
+***********************************************************************/
+void receive_openmv_IRQ(OPENMV_t *openmv)
+{
+    OPENMV_Rx_bit++;
+    OPENMV_Rx_bit = OPENMV_Rx_bit & 1; //æ¯æ¬¡DMAæ¥æ”¶æ•°æ®å­˜å‚¨ä½ç½®éƒ½åœ¨å˜åŒ–
+    OPENMV_Rx_BUF_UPADTED = 1;
+    HAL_UARTEx_ReceiveToIdle_DMA(openmv->huart, (uint8_t *)&OPENMV_Rx_BUF[OPENMV_Rx_bit], 12);
+}
+
+/**********************************************************************
+  * å‡½æ•°åï¼šGet_openmv
+  * æè¿°: è§£æå‡ºopenmvå‘å›çš„çŠ¶æ€
+  * å‚æ•°ï¼šopenmvä¿¡æ¯ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void Get_openmv(OPENMV_t *openmv)
 {
-    uint8_t pos = (OPENMV_Rx_bit+1)&1;  //ÇĞ»»µ½´ËÊ±Ã»ÓĞ½øĞĞ½ÓÊÕÈÎÎñµÄÊı×é¿Õ¼ä
-	
-    if(OPENMV_Rx_BUF_UPADTED == 1) {
-        if((OPENMV_Rx_BUF[pos][0] == HeadByte1) && 
-            (OPENMV_Rx_BUF[pos][1] == HeadByte2) && 
-             (OPENMV_Rx_BUF[pos][2] == StatusByte) && 
-              (OPENMV_Rx_BUF[pos][4] == EndByte)) {
-                openmv->message = OPENMV_Rx_BUF[pos][3];
-                OPENMV_Rx_BUF_UPADTED = 0;	//¸üĞÂ½ÓÊÕÊÂ¼ş
+    uint8_t pos = (OPENMV_Rx_bit + 1) & 1; //åˆ‡æ¢åˆ°æ­¤æ—¶æ²¡æœ‰è¿›è¡Œæ¥æ”¶ä»»åŠ¡çš„æ•°ç»„ç©ºé—´
+
+    if (OPENMV_Rx_BUF_UPADTED == 1) {
+        if ((OPENMV_Rx_BUF[pos][0] == HeadByte1) && (OPENMV_Rx_BUF[pos][1] == HeadByte2) &&
+            (OPENMV_Rx_BUF[pos][2] == StatusByte) && (OPENMV_Rx_BUF[pos][4] == EndByte)) {
+            openmv->message = OPENMV_Rx_BUF[pos][3];
+            OPENMV_Rx_BUF_UPADTED = 0; //æ›´æ–°æ¥æ”¶äº‹ä»¶
         }
     }
 }
 
-//void Get_openmv(OPENMV_t *openmv)
-//{
-
-//}
-
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_distinguish_Strip
-  * ÃèÊö: ¸æËßopenmv »úĞµ±ÛÒÑ¾­ÉıÆğ ¿ÉÒÔ¿ªÊ¼Ê¶±ğÌõĞÎÆ½Ì¨
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_distinguish_Strip
+  * æè¿°: å‘Šè¯‰openmv æœºæ¢°è‡‚å·²ç»å‡èµ· å¯ä»¥å¼€å§‹è¯†åˆ«æ¡å½¢å¹³å°
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_distinguish_Strip()
 {
@@ -87,14 +80,14 @@ void tell_openmv_to_distinguish_Strip()
     command[2] = 0x01;
     command[3] = 0x01;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_loosen
-  * ÃèÊö: ¸æËßopenmv »úĞµ±ÛÒÑ¾­·ÅÏÂ ¿ÉÒÔËÉ¿ª×¦×Ó
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_loosen
+  * æè¿°: å‘Šè¯‰openmv æœºæ¢°è‡‚å·²ç»æ”¾ä¸‹ å¯ä»¥æ¾å¼€çˆªå­
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_loosen()
 {
@@ -104,16 +97,16 @@ void tell_openmv_to_loosen()
     command[2] = 0x01;
     command[3] = 0x02;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,200);
+    HAL_UART_Transmit(&huart7, command, 5, 200);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_distinguish_Stepped
-  * ÃèÊö: ¸æËßopenmv »úĞµ±ÛÒÑ¾­ÉıÆğ ¿ÉÒÔ¿ªÊ¼Ê¶±ğ½×ÌİÆ½Ì¨
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_distinguish_Stepped
+  * æè¿°: å‘Šè¯‰openmv æœºæ¢°è‡‚å·²ç»å‡èµ· å¯ä»¥å¼€å§‹è¯†åˆ«é˜¶æ¢¯å¹³å°
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-  void tell_openmv_to_distinguish_Stepped()
+void tell_openmv_to_distinguish_Stepped()
 {
     uint8_t command[5];
     command[0] = 0x2C;
@@ -121,14 +114,14 @@ void tell_openmv_to_loosen()
     command[2] = 0x01;
     command[3] = 0x03;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_claw_to_catch()
-  * ÃèÊö: »úĞµ±ÛÒÑÏÂ½µµ½½×ÌİÆ½Ì¨¶ÔÓ¦¸ß¶È ¸æËß×¦×Ó¿ÉÒÔ×¥È¡
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_claw_to_catch()
+  * æè¿°: æœºæ¢°è‡‚å·²ä¸‹é™åˆ°é˜¶æ¢¯å¹³å°å¯¹åº”é«˜åº¦ å‘Šè¯‰çˆªå­å¯ä»¥æŠ“å–
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_claw_to_catch()
 {
@@ -138,15 +131,15 @@ void tell_claw_to_catch()
     command[2] = 0x01;
     command[3] = 0x04;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
-	  delay_ms(100);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
+    delay_ms(100);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºdistinguish_red
-  * ÃèÊö: ¸æÖª×¦×Ó Ê¶±ğºìÇò
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šdistinguish_red
+  * æè¿°: å‘ŠçŸ¥çˆªå­ è¯†åˆ«çº¢çƒ
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void distinguish_red()
 {
@@ -156,14 +149,14 @@ void distinguish_red()
     command[2] = 0x01;
     command[3] = 0x05;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºdistinguish_blue
-  * ÃèÊö: ¸æÖª×¦×Ó Ê¶±ğÀ¶Çò
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šdistinguish_blue
+  * æè¿°: å‘ŠçŸ¥çˆªå­ è¯†åˆ«è“çƒ
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void distinguish_blue()
 {
@@ -173,14 +166,14 @@ void distinguish_blue()
     command[2] = 0x01;
     command[3] = 0x06;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_transfer
-  * ÃèÊö: ¸æÖªopenmv  ¿ªÊ¼µ¹¶âµÄÊ¶±ğ
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_transfer
+  * æè¿°: å‘ŠçŸ¥openmv  å¼€å§‹å€’å›çš„è¯†åˆ«
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_transfer()
 {
@@ -190,14 +183,14 @@ void tell_openmv_to_transfer()
     command[2] = 0x01;
     command[3] = 0x07;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_catch_stake()
-  * ÃèÊö: ¸æÖªopenmv  ¿ªÊ¼Á¢×®µÄÊ¶±ğ
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_catch_stake()
+  * æè¿°: å‘ŠçŸ¥openmv  å¼€å§‹ç«‹æ¡©çš„è¯†åˆ«
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_catch_stake()
 {
@@ -207,14 +200,14 @@ void tell_openmv_to_catch_stake()
     command[2] = 0x01;
     command[3] = 0x08;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_transfer_blue()
-  * ÃèÊö: ¸æÖªopenmv  ¿ªÊ¼À¶°ë³¡µ¹¶çµÄÊ¶±ğ
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_transfer_blue()
+  * æè¿°: å‘ŠçŸ¥openmv  å¼€å§‹è“åŠåœºå€’å‰çš„è¯†åˆ«
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_transfer_blue()
 {
@@ -224,14 +217,14 @@ void tell_openmv_to_transfer_blue()
     command[2] = 0x01;
     command[3] = 0x09;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtell_openmv_to_transfer_red()
-  * ÃèÊö: ¸æÖªopenmv  ¿ªÊ¼ºì°ë³¡µ¹¶çµÄÊ¶±ğ
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štell_openmv_to_transfer_red()
+  * æè¿°: å‘ŠçŸ¥openmv  å¼€å§‹çº¢åŠåœºå€’å‰çš„è¯†åˆ«
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void tell_openmv_to_transfer_red()
 {
@@ -241,7 +234,7 @@ void tell_openmv_to_transfer_red()
     command[2] = 0x01;
     command[3] = 0x00;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
 
 void tell_openmv_to_catch_red_disc()
@@ -252,10 +245,5 @@ void tell_openmv_to_catch_red_disc()
     command[2] = 0x01;
     command[3] = 0x0A;
     command[4] = 0x5B;
-    HAL_UART_Transmit(&huart7,command,5,1000);
+    HAL_UART_Transmit(&huart7, command, 5, 1000);
 }
-
-
-
-
-

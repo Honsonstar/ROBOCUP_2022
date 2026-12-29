@@ -1,33 +1,29 @@
 #include "imu_task.h"
+#include <math.h>
 #include "bsp_delay.h"
 
 pid_data_t imu_pid_data;
 
-/* ÍÓÂİÒÇpid¿ØÖÆ²ÎÊı */
+/* é™€èºä»ªpidæ§åˆ¶å‚æ•° */
 pid_paramer_t imu_pid_paramer = {
-    .integrate_max = 10,
-    .kp = 5,
-    .ki = 0.1,
-    .kd = 1,
-    .control_output_limit = 60
-};
+    .integrate_max = 10, .kp = 5, .ki = 0.1, .kd = 1, .control_output_limit = 60};
 
 /**********************************************************************
-  * º¯ÊıÃû£ºset_track_status
-  * ÃèÊö: ÉèÖÃÊÇ·ñ¿ªÆôÍÓÂİÒÇ
-  * ²ÎÊı£ºimu_pid_data½á¹¹Ìå   ×´Ì¬
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šset_track_status
+  * æè¿°: è®¾ç½®æ˜¯å¦å¼€å¯é™€èºä»ª
+  * å‚æ•°ï¼šimu_pid_dataç»“æ„ä½“   çŠ¶æ€
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void set_imu_status(ATTITUDE_t *attitude,bool status)
+void set_imu_status(ATTITUDE_t *attitude, bool status)
 {
     attitude->status = status;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºimu_pid_data_init
-  * ÃèÊö: ³õÊ¼ÍÓÂİÒÇpidÊı¾İ
-  * ²ÎÊı£ºimu_pid_data½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šimu_pid_data_init
+  * æè¿°: åˆå§‹é™€èºä»ªpidæ•°æ®
+  * å‚æ•°ï¼šimu_pid_dataç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void imu_pid_data_init(pid_data_t *imu_pid_data)
 {
@@ -36,7 +32,7 @@ void imu_pid_data_init(pid_data_t *imu_pid_data)
 
     imu_pid_data->err = 0;
     imu_pid_data->last_err = 0;
-    imu_pid_data->last2_err=0;
+    imu_pid_data->last2_err = 0;
     imu_pid_data->integrate = 0;
     imu_pid_data->delta = 0;
     imu_pid_data->dis_err = 0;
@@ -49,29 +45,29 @@ void imu_pid_data_init(pid_data_t *imu_pid_data)
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºset_turn_angle
-  * ÃèÊö: ÉèÖÃÄ¿±ê½Ç¶È
-  * ²ÎÊı£º×ËÌ¬½ÇÊı¾İ½á¹¹Ìå    Ä¿±ê½Ç¶È
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šset_turn_angle
+  * æè¿°: è®¾ç½®ç›®æ ‡è§’åº¦
+  * å‚æ•°ï¼šå§¿æ€è§’æ•°æ®ç»“æ„ä½“    ç›®æ ‡è§’åº¦
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void set_turn_angle(ATTITUDE_t *attitude,int target_angle)
+void set_turn_angle(ATTITUDE_t *attitude, int target_angle)
 {
     attitude->target_angle = target_angle;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºimu_calibration
-  * ÃèÊö: Ğ£×¼µ±Ç°²Î¿¼ÏµzÖá
-  * ²ÎÊı£ºÎŞ    
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šimu_calibration
+  * æè¿°: æ ¡å‡†å½“å‰å‚è€ƒç³»zè½´
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void imu_calibration()
 {
     float current_yaw = 0, last_yaw = 0;
     uint8_t init_times = 0;
-    while(init_times <= 100) {
+    while (init_times <= 100) {
         current_yaw = attitude.yaw;
-        if (__fabs(current_yaw-last_yaw)<10) {
+        if (fabs(current_yaw - last_yaw) < 10) {
             HAL_Delay(10);
             init_times++;
         } else {
@@ -79,21 +75,20 @@ void imu_calibration()
         }
         last_yaw = current_yaw;
     }
-    
-    attitude.refer_angle = current_yaw;    //»ù×¼½Ç¶È
-    //imu.init_ = current_yaw <= 180 ? -current_yaw : 360 - current_yaw;
+
+    attitude.refer_angle = current_yaw; //åŸºå‡†è§’åº¦
     HAL_Delay(500);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºimu_pid
-  * ÃèÊö: ÍÓÂİÒÇpid
-  * ²ÎÊı£º×ËÌ¬½ÇÊı¾İ½á¹¹Ìå    
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šimu_pid
+  * æè¿°: é™€èºä»ªpid
+  * å‚æ•°ï¼šå§¿æ€è§’æ•°æ®ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 int imu_pid(ATTITUDE_t *attitude)
 {
-    if(attitude->status == true) {
+    if (attitude->status == true) {
         imu_pid_data.expect = attitude->target_angle;
         if ((attitude->yaw - attitude->refer_angle) > 180)
             attitude->yaw -= 360;
@@ -101,29 +96,27 @@ int imu_pid(ATTITUDE_t *attitude)
             attitude->yaw += 360;
 
         imu_pid_data.feedback = attitude->yaw - attitude->refer_angle;
-        
-        if(__fabs(imu_pid_data.feedback-imu_pid_data.expect)<=3) return 0;   //3¶È·¶Î§ÄÚÈÏÎªÒÑ´ïµ½Ä¿±êÖµ
-        else return pid_positional(&imu_pid_data, &imu_pid_paramer);
-    }
-    else return 0;
+
+        if (fabs(imu_pid_data.feedback - imu_pid_data.expect) <= 3)
+            return 0; //3åº¦èŒƒå›´å†…è®¤ä¸ºå·²è¾¾åˆ°ç›®æ ‡å€¼
+        else
+            return pid_positional(&imu_pid_data, &imu_pid_paramer);
+    } else
+        return 0;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºself_turn
-  * ÃèÊö: ³µÌå×Ô×ª
-  * ²ÎÊı£ºÄ¿±ê×ª¶¯½Ç¶È  ÄæÊ±ÕëÕı Ë³Ê±Õë¸º   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šself_turn
+  * æè¿°: è½¦ä½“è‡ªè½¬
+  * å‚æ•°ï¼šç›®æ ‡è½¬åŠ¨è§’åº¦  é€†æ—¶é’ˆæ­£ é¡ºæ—¶é’ˆè´Ÿ
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void self_turn(int angle)
 {
     imu_calibration();
-    set_turn_angle(&attitude,angle);  
-    set_imu_status(&attitude,true);
+    set_turn_angle(&attitude, angle);
+    set_imu_status(&attitude, true);
     delay_ms(3000);
-    set_imu_status(&attitude,false);
+    set_imu_status(&attitude, false);
     imu_pid_data_init(&imu_pid_data);
 }
-
-
-
-

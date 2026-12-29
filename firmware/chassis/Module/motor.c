@@ -1,44 +1,44 @@
 #include "motor.h"
 #include "motor_encoder.h"
-#include "math.h"
+#include <math.h>
 #include "motor_task.h"
 #include "track_task.h"
 #include "imu_task.h"
 #include "time_cnt.h"
 
-#define CHASSIS_RADIUS 22.0         //³µÌåÖĞĞÄµ½ÂÖ×ÓÖáĞÄ¾àÀë
-#define WHEEL_ANGLE 45.0            //ÂóÂÖĞ¡ÂÖì±Óë³µÌå×ø±êÏµxÖá¼Ğ½Ç
-#define RADIAN 57.3                 //µ¥Î»»¡¶È¶ÔÓ¦µÄ½Ç¶È
-#define MAX_SPEED 110               //ÏŞÖÆµç»úÔË×ª×î´óËÙ¶È
-#define TIME_PARAM 2               //µÈ´ıÊ±¼ä
+#define CHASSIS_RADIUS 22.0 //è½¦ä½“ä¸­å¿ƒåˆ°è½®å­è½´å¿ƒè·ç¦»
+#define WHEEL_ANGLE 45.0    //éº¦è½®å°è½®æ¯‚ä¸è½¦ä½“åæ ‡ç³»xè½´å¤¹è§’
+#define RADIAN 57.3         //å•ä½å¼§åº¦å¯¹åº”çš„è§’åº¦
+#define MAX_SPEED 110       //é™åˆ¶ç”µæœºè¿è½¬æœ€å¤§é€Ÿåº¦
+#define TIME_PARAM 2        //ç­‰å¾…æ—¶é—´
 
-#define ENCODE_THRESHOLD 20         //±àÂëÆ÷¼ÆÊıÂ·¾¶ãĞÖµ
-#define ENCODER_FACTOR 4            //±àÂëÆ÷¼ÆÊıP»··Å´óÒò×Ó
+#define ENCODE_THRESHOLD 20 //ç¼–ç å™¨è®¡æ•°è·¯å¾„é˜ˆå€¼
+#define ENCODER_FACTOR 4    //ç¼–ç å™¨è®¡æ•°Pç¯æ”¾å¤§å› å­
 
-uint32_t time = 0;                  //»ñÈ¡µÄÏµÍ³ÔËĞĞÊ±¼ä
-unsigned short int  time_count=0;   //¼ÆÊı
-chassis_t chassis_param;            //¶¨Òåµ×ÅÌ²ÎÊı
+uint32_t time = 0;                 //è·å–çš„ç³»ç»Ÿè¿è¡Œæ—¶é—´
+unsigned short int time_count = 0; //è®¡æ•°
+chassis_t chassis_param;           //å®šä¹‰åº•ç›˜å‚æ•°
 
 extern motor_t motor1;
 extern motor_t motor2;
 extern motor_t motor3;
 extern motor_t motor4;
 
-double motor_target[5];              //´æ´¢ËÄ¸öµç»úËÙ¶ÈµÄÄ¿±êÖµ
-int val_track_front = 0;				//±£´æÑ­¼£pidµÄÊä³öÖµ
-int val_track_back = 0; 
-int val_imu = 0;                //±£´æÍÓÂİÒÇpidµÄÊä³öÖµ
+double motor_target[5];  //å­˜å‚¨å››ä¸ªç”µæœºé€Ÿåº¦çš„ç›®æ ‡å€¼
+int val_track_front = 0; //ä¿å­˜å¾ªè¿¹pidçš„è¾“å‡ºå€¼
+int val_track_back = 0;
+int val_imu = 0; //ä¿å­˜é™€èºä»ªpidçš„è¾“å‡ºå€¼
 
 extern uint8_t red_mode;
 extern uint8_t blue_mode;
 
 /************************************************************
-*º¯ Êı Ãû:set_chassis_speed
-*¹¦ÄÜËµÃ÷:Ö±½Ó¶ÔÄ¿±êËÙ¶ÈÖµ½øĞĞĞŞ¸Ä
-*ĞÎ    ²Î:Á½¸ö·½ÏòµÄËÙ¶È
-*·µ »Ø Öµ:ÎŞ
+*å‡½ æ•° å:set_chassis_speed
+*åŠŸèƒ½è¯´æ˜:ç›´æ¥å¯¹ç›®æ ‡é€Ÿåº¦å€¼è¿›è¡Œä¿®æ”¹
+*å½¢    å‚:ä¸¤ä¸ªæ–¹å‘çš„é€Ÿåº¦
+*è¿” å› å€¼:æ— 
 **************************************************************/
-void set_chassis_speed (float x, float y, float w)
+void set_chassis_speed(float x, float y, float w)
 {
     chassis_param.x_speed = x;
     chassis_param.y_speed = y;
@@ -46,10 +46,10 @@ void set_chassis_speed (float x, float y, float w)
 }
 
 /************************************************************
-*º¯ Êı Ãû:change_chassis_status
-*¹¦ÄÜËµÃ÷:µ×ÅÌÊ¹ÄÜ¿ª¹Ø
-*ĞÎ    ²Î:×´Ì¬£¬boolÖµ
-*·µ »Ø Öµ:ÎŞ
+*å‡½ æ•° å:change_chassis_status
+*åŠŸèƒ½è¯´æ˜:åº•ç›˜ä½¿èƒ½å¼€å…³
+*å½¢    å‚:çŠ¶æ€ï¼Œboolå€¼
+*è¿” å› å€¼:æ— 
 **************************************************************/
 void change_chassis_status(bool status)
 {
@@ -57,168 +57,126 @@ void change_chassis_status(bool status)
 }
 
 /************************************************************
-*º¯ Êı Ãû:chassis_synthetic_control
-*¹¦ÄÜËµÃ÷:µ×ÅÌµÄ×ÛºÏ¿ØÖÆº¯Êı£¬°üº¬¶àÖÖ¿ØÖÆ ÄÚ²ãÓëÍâ²ãPID
-*ĞÎ    ²Î:ÎŞ
-*·µ »Ø Öµ:ÎŞ
+*å‡½ æ•° å:chassis_synthetic_control
+*åŠŸèƒ½è¯´æ˜:åº•ç›˜çš„ç»¼åˆæ§åˆ¶å‡½æ•°ï¼ŒåŒ…å«å¤šç§æ§åˆ¶ å†…å±‚ä¸å¤–å±‚PID
+*å½¢    å‚:æ— 
+*è¿” å› å€¼:æ— 
 **************************************************************/
 void chassis_synthetic_control(void)
 {
-    int i;
-    double x, y, w; 
-    double max_val, factor;
-    if(chassis_param.status == false) return;//Èç¹ûµ×ÅÌ²»±»Ê¹ÄÜ£¬ÔòÃ»ÓĞºóĞø²Ù×÷
-
-    max_val = 0;        //¶Ô×î´óÖµÊı¾İ½øĞĞ³õÊ¼»¯
-    factor = 1;         //±¶ÂÊÒò×Ó³õÊ¼»¯
+    double x, y, w;
+    if (chassis_param.status == false)
+        return; //å¦‚æœåº•ç›˜ä¸è¢«ä½¿èƒ½ï¼Œåˆ™æ²¡æœ‰åç»­æ“ä½œ
 
     time_count++;
-    if(time_count == TIME_PARAM) {
+    if (time_count == TIME_PARAM) {
         time_count = 0;
-        
-        /* ÄÚ²ãPIDµÄÖ´ĞĞ BEGIN */
-        if(red_mode){
-					val_track_front = track_pid(&front_bar,front_weight);
-				}
-				else if(blue_mode){
-					val_track_front = track_pid(&front_bar,back_weight);
-				}
-        
-        /* ÄÚ²ãPIDµÄÖ´ĞĞ END */ 
-    }  
-    
+
+        /* å†…å±‚PIDçš„æ‰§è¡Œ BEGIN */
+        if (red_mode) {
+            val_track_front = track_pid(&front_bar, front_weight);
+        } else if (blue_mode) {
+            val_track_front = track_pid(&front_bar, back_weight);
+        }
+
+        /* å†…å±‚PIDçš„æ‰§è¡Œ END */
+    }
+
     x = chassis_param.x_speed;
     y = chassis_param.y_speed;
     w = chassis_param.w_speed + val_imu;
-        
-    /***************************************
-     * motor1  Ç°·½ÓÒ²à
-     * motor2  ºó·½ÓÒ²à
-     * motor3  Ç°·½×ó²à
-     * motor4  ºó·½×ó²à
-    ****************************************/
-//    motor_target[1] = -cos(WHEEL_ANGLE/RADIAN) * x + sin(WHEEL_ANGLE/RADIAN) * y + CHASSIS_RADIUS * w;
-//    motor_target[2] = cos(WHEEL_ANGLE/RADIAN) * x + sin(WHEEL_ANGLE/RADIAN) * y + CHASSIS_RADIUS * w;
-//    motor_target[3] = -cos(WHEEL_ANGLE/RADIAN) * x - sin(WHEEL_ANGLE/RADIAN) * y + CHASSIS_RADIUS * w;
-//    motor_target[4] = cos(WHEEL_ANGLE/RADIAN) * x - sin(WHEEL_ANGLE/RADIAN) * y + CHASSIS_RADIUS * w;
 
-    motor_target[1] = -cos(WHEEL_ANGLE/RADIAN) * x + sin(WHEEL_ANGLE/RADIAN) * y + w;
-    motor_target[2] = cos(WHEEL_ANGLE/RADIAN) * x + sin(WHEEL_ANGLE/RADIAN) * y + w;
-    motor_target[3] = -cos(WHEEL_ANGLE/RADIAN) * x - sin(WHEEL_ANGLE/RADIAN) * y + w;
-    motor_target[4] = cos(WHEEL_ANGLE/RADIAN) * x - sin(WHEEL_ANGLE/RADIAN) * y + w;    
-    
-   
-    
-//    /* ÔÙÀ´Ò»¸öÏŞ·ù²Ù×÷£¬±ÜÃâµ¥±ßËÙ¶È¹ı¸ßµ¼ÖÂ¿ØÖÆĞ§¹û²»ÀíÏë */
-//    for(i = 1; i <= 4; ++i) {                                       //ÕÒ³ö×î´óÖµ
-//        if(motor_target[i] > max_val) max_val = motor_target[i];
-//    }
-//    
-//    /*×î´óÖµÊÇ·ñ³¬ÏŞÖÆ£¬½øĞĞ²Ù×÷£¬È·±£×î´óÖµÈÔÔÚ·¶Î§ÄÚÇÒ×ªËÙ±ÈÀı²»±ä*/
-//    if(max_val > MAX_SPEED) {             
-//        factor = MAX_SPEED / max_val;
-//        for(i = 1; i < 4; ++ i) {
-//            motor_target[i] *= factor;
-//        }
-//    }
-    
-   /*×îÍâ²ãµç»úpid²Ù×÷*/
-   /*¼ÆËãµç»ú×îÖÕÄ¿±êÖµ*/
-   motor1_pid_data.expect = motor_target[1] + val_track_front;// + val_track_back;
-   motor2_pid_data.expect = motor_target[2] + val_track_front;// + val_track_back;
-   motor3_pid_data.expect = motor_target[3] + val_track_front;// + val_track_back;
-   motor4_pid_data.expect = motor_target[4] + val_track_front;// + val_track_back;
-  
-   /*¶ÁÈ¡µ±Ç°µç»ú×ªËÙ*/
-   motor1_pid_data.feedback = read_freq(&motor1);
-   motor2_pid_data.feedback = read_freq(&motor2);
-   motor3_pid_data.feedback = read_freq(&motor3);
-   motor4_pid_data.feedback = read_freq(&motor4);
-  
-   /*½øĞĞpidÔËËã ²¢½«Êä³öÖµ×¢Èëµç»úÍ¨µÀ*/
-   
-   set_motor_speed(&motor1, pid_incremental(&motor1_pid_data,&motor1_pid_paramer));
-   set_motor_speed(&motor2, pid_incremental(&motor2_pid_data,&motor2_pid_paramer));
-   set_motor_speed(&motor3, pid_incremental(&motor3_pid_data,&motor3_pid_paramer));
-   set_motor_speed(&motor4, pid_incremental(&motor4_pid_data,&motor4_pid_paramer));
-   //printf("%f  %f  %f  %f\r\n",motor1_pid_data.feedback ,motor2_pid_data.feedback ,motor3_pid_data.feedback ,motor4_pid_data.feedback);
-   //printf("%f    %f   %d\r\n",motor2_pid_data.feedback,motor2_pid_data.expect,TIM1->CCR3);
-   //motor_pid();
+    /***************************************
+     * motor1  å‰æ–¹å³ä¾§
+     * motor2  åæ–¹å³ä¾§
+     * motor3  å‰æ–¹å·¦ä¾§
+     * motor4  åæ–¹å·¦ä¾§
+    ****************************************/
+
+    motor_target[1] = -cos(WHEEL_ANGLE / RADIAN) * x + sin(WHEEL_ANGLE / RADIAN) * y + w;
+    motor_target[2] = cos(WHEEL_ANGLE / RADIAN) * x + sin(WHEEL_ANGLE / RADIAN) * y + w;
+    motor_target[3] = -cos(WHEEL_ANGLE / RADIAN) * x - sin(WHEEL_ANGLE / RADIAN) * y + w;
+    motor_target[4] = cos(WHEEL_ANGLE / RADIAN) * x - sin(WHEEL_ANGLE / RADIAN) * y + w;
+
+    /*æœ€å¤–å±‚ç”µæœºpidæ“ä½œ*/
+    /*è®¡ç®—ç”µæœºæœ€ç»ˆç›®æ ‡å€¼*/
+    motor1_pid_data.expect = motor_target[1] + val_track_front; // + val_track_back;
+    motor2_pid_data.expect = motor_target[2] + val_track_front; // + val_track_back;
+    motor3_pid_data.expect = motor_target[3] + val_track_front; // + val_track_back;
+    motor4_pid_data.expect = motor_target[4] + val_track_front; // + val_track_back;
+
+    /*è¯»å–å½“å‰ç”µæœºè½¬é€Ÿ*/
+    motor1_pid_data.feedback = read_freq(&motor1);
+    motor2_pid_data.feedback = read_freq(&motor2);
+    motor3_pid_data.feedback = read_freq(&motor3);
+    motor4_pid_data.feedback = read_freq(&motor4);
+
+    /*è¿›è¡Œpidè¿ç®— å¹¶å°†è¾“å‡ºå€¼æ³¨å…¥ç”µæœºé€šé“*/
+
+    set_motor_speed(&motor1, pid_incremental(&motor1_pid_data, &motor1_pid_paramer));
+    set_motor_speed(&motor2, pid_incremental(&motor2_pid_data, &motor2_pid_paramer));
+    set_motor_speed(&motor3, pid_incremental(&motor3_pid_data, &motor3_pid_paramer));
+    set_motor_speed(&motor4, pid_incremental(&motor4_pid_data, &motor4_pid_paramer));
 }
 
-
 /************************************************************
-*º¯ Êı Ãû:move_by_encoder
-*¹¦ÄÜËµÃ÷:Í¨¹ı±àÂëÆ÷¹æ¶¨Â·³ÌĞĞ×ß
-*ĞÎ    ²Î:·½Ïò Â·³Ì
-*·µ »Ø Öµ:ÎŞ
+*å‡½ æ•° å:move_by_encoder
+*åŠŸèƒ½è¯´æ˜:é€šè¿‡ç¼–ç å™¨è§„å®šè·¯ç¨‹è¡Œèµ°
+*å½¢    å‚:æ–¹å‘ è·¯ç¨‹
+*è¿” å› å€¼:æ— 
 **************************************************************/
-void move_by_encoder(int  direct, int val)
+void move_by_encoder(int direct, int val)
 {
-    time = TIME_ISR_CNT;            //»ñÈ¡ÏµÍ³Ê±¼ä
-    double bias = 0, variation;     //±äÁ¿ÉùÃ÷
-    encoder = 0;                    //½«±àÂëÆ÷ÀÛ¼ÓÖµÖÃ0
-    if(direct == 1)
-    {
-        if(val < 0)//Ïò×ó
+    time = TIME_ISR_CNT;        //è·å–ç³»ç»Ÿæ—¶é—´
+    double bias = 0, variation; //å˜é‡å£°æ˜
+    encoder = 0;                //å°†ç¼–ç å™¨ç´¯åŠ å€¼ç½®0
+    if (direct == 1) {
+        if (val < 0) //å‘å·¦
         {
-            while(__fabs(val) > encoder )
-            {
-                if( (TIME_ISR_CNT - time > 100) && ( __fabs( (val - encoder) ) < ENCODE_THRESHOLD)) goto EXIT_FUNC;  //³¬Ê±´¦Àí£¬±ÜÃâ¿¨ËÀ
-                bias =  -(__fabs(val) - encoder);                       //µÃµ½²îÖµ
-                variation = bias * ENCODER_FACTOR;                              //¼ÆËãµÃ³öÊä³öÖµ¡£P»·
-                variation = variation < - MAX_SPEED ? -MAX_SPEED : variation;   //ÏŞ·ù
-                set_chassis_speed(variation, 0, 0);                             //·ÖÅäËÙ¶È
+            while (fabs(val) > encoder) {
+                if ((TIME_ISR_CNT - time > 100) && (fabs((val - encoder)) < ENCODE_THRESHOLD))
+                    goto EXIT_FUNC;                //è¶…æ—¶å¤„ç†ï¼Œé¿å…å¡æ­»
+                bias = -(fabs(val) - encoder);     //å¾—åˆ°å·®å€¼
+                variation = bias * ENCODER_FACTOR; //è®¡ç®—å¾—å‡ºè¾“å‡ºå€¼ã€‚Pç¯
+                variation = variation < -MAX_SPEED ? -MAX_SPEED : variation; //é™å¹…
+                set_chassis_speed(variation, 0, 0);                          //åˆ†é…é€Ÿåº¦
             }
-        }
-        else
-        {
+        } else {
 
-            while(val > encoder)
-            {
-                if( (TIME_ISR_CNT - time > 100) && ( (val - encoder ) < ENCODE_THRESHOLD) ) goto EXIT_FUNC;
+            while (val > encoder) {
+                if ((TIME_ISR_CNT - time > 100) && ((val - encoder) < ENCODE_THRESHOLD))
+                    goto EXIT_FUNC;
                 bias = val - encoder;
                 variation = bias * ENCODER_FACTOR;
                 variation = variation > MAX_SPEED ? MAX_SPEED : variation;
                 set_chassis_speed(variation, 0, 0);
             }
         }
-    }
-    else if(direct == 2)
-    {	
-				if(val < 0)//Ïòºó
+    } else if (direct == 2) {
+        if (val < 0) //å‘å
         {
-            while(__fabs(val) > encoder )
-            {
-                if( (TIME_ISR_CNT - time > 100) && ( __fabs( (val - encoder) ) < ENCODE_THRESHOLD)) goto EXIT_FUNC;  //³¬Ê±´¦Àí£¬±ÜÃâ¿¨ËÀ
-                bias =  -(__fabs(val) - encoder);                       //µÃµ½²îÖµ
-                variation = bias * ENCODER_FACTOR;                              //¼ÆËãµÃ³öÊä³öÖµ¡£P»·
-                variation = variation < - MAX_SPEED ? -MAX_SPEED : variation;   //ÏŞ·ù
-                set_chassis_speed(0, variation, 0);                             //·ÖÅäËÙ¶È
+            while (fabs(val) > encoder) {
+                if ((TIME_ISR_CNT - time > 100) && (fabs((val - encoder)) < ENCODE_THRESHOLD))
+                    goto EXIT_FUNC;                //è¶…æ—¶å¤„ç†ï¼Œé¿å…å¡æ­»
+                bias = -(fabs(val) - encoder);     //å¾—åˆ°å·®å€¼
+                variation = bias * ENCODER_FACTOR; //è®¡ç®—å¾—å‡ºè¾“å‡ºå€¼ã€‚Pç¯
+                variation = variation < -MAX_SPEED ? -MAX_SPEED : variation; //é™å¹…
+                set_chassis_speed(0, variation, 0);                          //åˆ†é…é€Ÿåº¦
             }
-        }
-        else  //ÏòÇ°
+        } else //å‘å‰
         {
 
-            while(val > encoder)
-            {
-                if( (TIME_ISR_CNT - time > 100) && ( (val - encoder ) < ENCODE_THRESHOLD) ) goto EXIT_FUNC;
+            while (val > encoder) {
+                if ((TIME_ISR_CNT - time > 100) && ((val - encoder) < ENCODE_THRESHOLD))
+                    goto EXIT_FUNC;
                 bias = val - encoder;
                 variation = bias * ENCODER_FACTOR;
                 variation = variation > MAX_SPEED ? MAX_SPEED : variation;
                 set_chassis_speed(0, variation, 0);
             }
         }
-				
     }
-    
-    EXIT_FUNC:
-        set_chassis_speed(0, 0, 0);//Í£³µ
+
+EXIT_FUNC:
+    set_chassis_speed(0, 0, 0); //åœè½¦
 }
-
-
-
-
-
-
-

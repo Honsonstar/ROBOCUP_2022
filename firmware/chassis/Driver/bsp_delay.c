@@ -1,81 +1,82 @@
-//
 // Created by luohx on 2020/9/25.
-//
 
 #include "bsp_delay.h"
 
-static uint8_t fac_us = 0;          //us¼ÆÊ±
-static uint32_t fac_ms = 0;         //ms¼ÆÊ±
+static uint8_t fac_us = 0;  //usè®¡æ—¶
+static uint32_t fac_ms = 0; //msè®¡æ—¶
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: delay_init
-*¹¦ÄÜËµÃ÷: ³õÊ¼»¯×Ô¶¨Òådelay¹¦ÄÜ
-*ÐÎ    ²Î: ÎÞ
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: delay_init
+*åŠŸèƒ½è¯´æ˜Ž: åˆå§‹åŒ–è‡ªå®šä¹‰delayåŠŸèƒ½
+*å½¢    å‚: æ— 
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void delay_init(void) {
-  fac_us = SystemCoreClock / 1000000 / 2;
-  fac_ms = SystemCoreClock / 1000;
+void delay_init(void)
+{
+    fac_us = SystemCoreClock / 1000000 / 2;
+    fac_ms = SystemCoreClock / 1000;
 }
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: delay_us
-*¹¦ÄÜËµÃ÷: ÑÓÊ±usµ¥Î»
-*ÐÎ    ²Î: ÐèÒªÑÓÊ±µÄus
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: delay_us
+*åŠŸèƒ½è¯´æ˜Ž: å»¶æ—¶uså•ä½
+*å½¢    å‚: éœ€è¦å»¶æ—¶çš„us
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void delay_us(uint16_t nus) {
-  uint32_t ticks = 0;
-  uint32_t told = 0;
-  uint32_t tnow = 0;
-  uint32_t tcnt = 0;
-  uint32_t reload = 0;
-  reload = SysTick->LOAD;
-  ticks = nus * fac_us;
-  told = SysTick->VAL;
-  while (1) {
-    tnow = SysTick->VAL;
-    if (tnow != told) {
-      if (tnow < told) {
-        tcnt += told - tnow;
-      } else {
-        tcnt += reload - tnow + told;
-      }
-      told = tnow;
-      if (tcnt >= ticks) {
-        break;
-      }
+void delay_us(uint16_t nus)
+{
+    uint32_t ticks = 0;
+    uint32_t told = 0;
+    uint32_t tnow = 0;
+    uint32_t tcnt = 0;
+    uint32_t reload = 0;
+    reload = SysTick->LOAD;
+    ticks = nus * fac_us;
+    told = SysTick->VAL;
+    while (1) {
+        tnow = SysTick->VAL;
+        if (tnow != told) {
+            if (tnow < told) {
+                tcnt += told - tnow;
+            } else {
+                tcnt += reload - tnow + told;
+            }
+            told = tnow;
+            if (tcnt >= ticks) {
+                break;
+            }
+        }
     }
-  }
 }
 
 /**********************************************************************************************************
-*º¯ Êý Ãû: delay_ms
-*¹¦ÄÜËµÃ÷: ÑÓÊ±msµ¥Î»
-*ÐÎ    ²Î: ÐèÒªÑÓÊ±µÄms
-*·µ »Ø Öµ: ÎÞ
+*å‡½ æ•° å: delay_ms
+*åŠŸèƒ½è¯´æ˜Ž: å»¶æ—¶mså•ä½
+*å½¢    å‚: éœ€è¦å»¶æ—¶çš„ms
+*è¿” å›ž å€¼: æ— 
 **********************************************************************************************************/
-void delay_ms(uint16_t nms) {
-  uint32_t ticks = 0;
-  uint32_t told = 0;
-  uint32_t tnow = 0;
-  uint32_t tcnt = 0;
-  uint32_t reload = 0;
-  reload = SysTick->LOAD;
-  ticks = nms * fac_ms;
-  told = SysTick->VAL;
-  while (1) {
-    tnow = SysTick->VAL;
-    if (tnow != told) {
-      if (tnow < told) {
-        tcnt += told - tnow;
-      } else {
-        tcnt += reload - tnow + told;
-      }
-      told = tnow;
-      if (tcnt >= ticks) {
-        break;
-      }
+void delay_ms(uint16_t nms)
+{
+    uint32_t ticks = 0;
+    uint32_t told = 0;
+    uint32_t tnow = 0;
+    uint32_t tcnt = 0;
+    uint32_t reload = 0;
+    reload = SysTick->LOAD;
+    ticks = nms * fac_ms;
+    told = SysTick->VAL;
+    while (1) {
+        tnow = SysTick->VAL;
+        if (tnow != told) {
+            if (tnow < told) {
+                tcnt += told - tnow;
+            } else {
+                tcnt += reload - tnow + told;
+            }
+            told = tnow;
+            if (tcnt >= ticks) {
+                break;
+            }
+        }
     }
-  }
 }

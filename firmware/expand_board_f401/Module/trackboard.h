@@ -8,6 +8,6 @@ void read_frontbar(void);
 void read_backbar(void);
 void read_sidebar(void);
 
-int calculate_diviation(bool bar[],float weight[]);
+int calculate_diviation(bool bar[], float weight[]);
 
 #endif

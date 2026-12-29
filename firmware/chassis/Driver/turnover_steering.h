@@ -3,12 +3,12 @@
 
 #include "tim.h"
 
-/* ¿ØÖÆ¶æ»úµÄÊı¾İ½á¹¹Ìå */
-typedef struct{
-	TIM_HandleTypeDef *htim;          //¶¨Ê±Æ÷
-	uint32_t channel;                 //Í¨µÀ
-	uint16_t Pulse;                   //±È½Ï¼ÆÊıÖµ
-}Steering_t;
+/* æ§åˆ¶èˆµæœºçš„æ•°æ®ç»“æ„ä½“ */
+typedef struct {
+    TIM_HandleTypeDef *htim; //å®šæ—¶å™¨
+    uint32_t channel;        //é€šé“
+    uint16_t Pulse;          //æ¯”è¾ƒè®¡æ•°å€¼
+} Steering_t;
 
 extern Steering_t turnover_steering;
 
@@ -16,6 +16,5 @@ void Steering_Init(Steering_t *turnover_steering);
 void Set_Steering_clockwise(Steering_t *turnover_steering);
 void Set_Steering_anticlockwise(Steering_t *turnover_steering);
 void Set_Steering_stop(Steering_t *turnover_steering);
-
 
 #endif

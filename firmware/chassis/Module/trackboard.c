@@ -1,16 +1,16 @@
 #include "trackboard.h"
 
-#define START_BYTE_1 0x55     //Ö¡Í·1
-#define START_BYTE_2 0x55     //Ö¡Í·2
-#define END_BYTE 0x88         //Ö¡Î²
+#define START_BYTE_1 0x55 //å¸§å¤´1
+#define START_BYTE_2 0x55 //å¸§å¤´2
+#define END_BYTE 0x88     //å¸§å°¾
 
-/* Êý¾Ý°ü×î´óÐÅÏ¢³¤¶È */
+/* æ•°æ®åŒ…æœ€å¤§ä¿¡æ¯é•¿åº¦ */
 #define TRACK_Rx_MAX_DATA_SIZE 7
 
-/* Êý¾ÝÖ¡»º³åÇø¿Õ¼ä½»ÌæÊ¹ÓÃ */
+/* æ•°æ®å¸§ç¼“å†²åŒºç©ºé—´äº¤æ›¿ä½¿ç”¨ */
 #define TRACK_Rx_SPACE_SIZE 2
 
-/* ¶¨Òå²¢³õÊ¼»¯½ÓÊÕÑ­¼£°åÐÅÏ¢½á¹¹Ìå */
+/* å®šä¹‰å¹¶åˆå§‹åŒ–æŽ¥æ”¶å¾ªè¿¹æ¿ä¿¡æ¯ç»“æž„ä½“ */
 TRACKINGBOARD_t front_bar = {
     .id = FRONT_BAR,
     .ttl_msg = {0},
@@ -29,53 +29,54 @@ TRACKINGBOARD_t back_bar = {
     .div = 0,
 };
 
-/* Æ¹ÅÒ»º³åÇø*/
+/* ä¹’ä¹“ç¼“å†²åŒº*/
 uint8_t TRACK_Rx_BUF[TRACK_Rx_SPACE_SIZE][TRACK_Rx_MAX_DATA_SIZE] = {0};
 uint8_t TRACK_Rx_BUF_UPADTED = 0;
 uint8_t TRACK_Rx_bit = 0;
 
-
 /**********************************************************************
-  * º¯ÊýÃû£ºreceive_trackboard_Init
-  * ÃèÊö: ³õÊ¼»¯´®¿Ú2 DMA
-  * ²ÎÊý£ºÑ­¼£°åÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šreceive_trackboard_Init
+  * æè¿°: åˆå§‹åŒ–ä¸²å£2 DMA
+  * å‚æ•°ï¼šå¾ªè¿¹æ¿ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
-void receive_trackboard_Init(TRACKINGBOARD_t *trackboard){
-	trackboard->huart=&huart2;
-	HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart,(uint8_t *)&TRACK_Rx_BUF, 14);
-}
-
-
-/**********************************************************************
-  * º¯ÊýÃû£ºreceive_trackboard_IRQ
-  * ÃèÊö: ´®¿ÚDMAÖÐ¶Ï  ÀûÓÃÆ¹ÅÒ»º³åÇø½ÓÊÕÍØÕ¹°å·¢ËÍÀ´µÄÑ­¼£ÐÅÏ¢
-  * ²ÎÊý£ºÑ­¼£°åÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
-***********************************************************************/
-void receive_trackboard_IRQ(TRACKINGBOARD_t *trackboard){
-	TRACK_Rx_bit++;
-    TRACK_Rx_bit=TRACK_Rx_bit&1;         //Ã¿´ÎDMA½ÓÊÕÊý¾Ý´æ´¢Î»ÖÃ¶¼ÔÚ±ä»¯
-	TRACK_Rx_BUF_UPADTED=1;
-    HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart,(uint8_t *)&TRACK_Rx_BUF[TRACK_Rx_bit], 14);
+void receive_trackboard_Init(TRACKINGBOARD_t *trackboard)
+{
+    trackboard->huart = &huart2;
+    HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart, (uint8_t *)&TRACK_Rx_BUF, 14);
 }
 
 /**********************************************************************
-  * º¯ÊýÃû£ºGet_trackboard
-  * ÃèÊö: »ñÈ¡Êý¾ÝÖ¡ÖÐµÄµçÆ½ÐÅÏ¢
-  * ²ÎÊý£ºÑ­¼£°åÐÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šreceive_trackboard_IRQ
+  * æè¿°: ä¸²å£DMAä¸­æ–­  åˆ©ç”¨ä¹’ä¹“ç¼“å†²åŒºæŽ¥æ”¶æ‹“å±•æ¿å‘é€æ¥çš„å¾ªè¿¹ä¿¡æ¯
+  * å‚æ•°ï¼šå¾ªè¿¹æ¿ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
+***********************************************************************/
+void receive_trackboard_IRQ(TRACKINGBOARD_t *trackboard)
+{
+    TRACK_Rx_bit++;
+    TRACK_Rx_bit = TRACK_Rx_bit & 1; //æ¯æ¬¡DMAæŽ¥æ”¶æ•°æ®å­˜å‚¨ä½ç½®éƒ½åœ¨å˜åŒ–
+    TRACK_Rx_BUF_UPADTED = 1;
+    HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart, (uint8_t *)&TRACK_Rx_BUF[TRACK_Rx_bit], 14);
+}
+
+/**********************************************************************
+  * å‡½æ•°åï¼šGet_trackboard
+  * æè¿°: èŽ·å–æ•°æ®å¸§ä¸­çš„ç”µå¹³ä¿¡æ¯
+  * å‚æ•°ï¼šå¾ªè¿¹æ¿ä¿¡æ¯ç»“æž„ä½“
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 void Get_trackboard(TRACKINGBOARD_t *trackboard)
 {
-    uint8_t pos = (TRACK_Rx_bit+1)&1;  //ÇÐ»»µ½´ËÊ±Ã»ÓÐ½øÐÐ½ÓÊÕÈÎÎñµÄÊý×é¿Õ¼ä
-	
-    /*½ÓÊÕ³É¹¦*/
-	if(TRACK_Rx_BUF_UPADTED==1){
-        /*Ö¡Í·Ö¡Î²Ð£ÑéÍ¨¹ý*/
-		if((TRACK_Rx_BUF[pos][0]==START_BYTE_1)&&(TRACK_Rx_BUF[pos][1]==START_BYTE_2)&&(TRACK_Rx_BUF[pos][5]==END_BYTE)){			
-            
-            if(trackboard->id == FRONT_BAR) {
+    uint8_t pos = (TRACK_Rx_bit + 1) & 1; //åˆ‡æ¢åˆ°æ­¤æ—¶æ²¡æœ‰è¿›è¡ŒæŽ¥æ”¶ä»»åŠ¡çš„æ•°ç»„ç©ºé—´
+
+    /*æŽ¥æ”¶æˆåŠŸ*/
+    if (TRACK_Rx_BUF_UPADTED == 1) {
+        /*å¸§å¤´å¸§å°¾æ ¡éªŒé€šè¿‡*/
+        if ((TRACK_Rx_BUF[pos][0] == START_BYTE_1) && (TRACK_Rx_BUF[pos][1] == START_BYTE_2) &&
+            (TRACK_Rx_BUF[pos][5] == END_BYTE)) {
+
+            if (trackboard->id == FRONT_BAR) {
                 trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][2] & 0x80);
                 trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][2] & 0x40);
                 trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][2] & 0x20);
@@ -83,10 +84,10 @@ void Get_trackboard(TRACKINGBOARD_t *trackboard)
                 trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][2] & 0x08);
                 trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][2] & 0x04);
                 trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][2] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][2] & 0x01);            
+                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][2] & 0x01);
             }
-            
-            if(trackboard->id == BACK_BAR) {
+
+            if (trackboard->id == BACK_BAR) {
                 trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][3] & 0x80);
                 trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][3] & 0x40);
                 trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][3] & 0x20);
@@ -94,10 +95,10 @@ void Get_trackboard(TRACKINGBOARD_t *trackboard)
                 trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][3] & 0x08);
                 trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][3] & 0x04);
                 trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][3] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][3] & 0x01);            
+                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][3] & 0x01);
             }
-            
-            if(trackboard->id == SIDE_BAR) {
+
+            if (trackboard->id == SIDE_BAR) {
                 trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][4] & 0x80);
                 trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][4] & 0x40);
                 trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][4] & 0x20);
@@ -105,10 +106,9 @@ void Get_trackboard(TRACKINGBOARD_t *trackboard)
                 trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][4] & 0x08);
                 trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][4] & 0x04);
                 trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][4] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][4] & 0x01);            
+                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][4] & 0x01);
             }
-			TRACK_Rx_BUF_UPADTED = 0;	//¸üÐÂ½ÓÊÕÊÂ¼þ
-		}
-	}
+            TRACK_Rx_BUF_UPADTED = 0; //æ›´æ–°æŽ¥æ”¶äº‹ä»¶
+        }
+    }
 }
-

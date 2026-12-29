@@ -215,8 +215,8 @@ void MX_USART2_UART_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN USART2_Init 2 */
-  __HAL_UART_ENABLE_IT(&huart2, UART_IT_RXNE); //使能IDLE中断
-  __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE); //使能IDLE中断
+  __HAL_UART_ENABLE_IT(&huart2, UART_IT_RXNE); //浣胯兘IDLE涓柇
+  __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE); //浣胯兘IDLE涓柇
   /* USER CODE END USART2_Init 2 */
 
 }

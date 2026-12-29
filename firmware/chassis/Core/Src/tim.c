@@ -227,7 +227,7 @@ void MX_TIM3_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM3_Init 2 */
-  __HAL_TIM_ENABLE_IT(&htim3,TIM_IT_UPDATE);//更新中断用于溢出计数
+  __HAL_TIM_ENABLE_IT(&htim3,TIM_IT_UPDATE);//鏇存柊涓柇鐢ㄤ簬婧㈠嚭璁℃暟
   /* USER CODE END TIM3_Init 2 */
 
 }
@@ -328,7 +328,7 @@ void MX_TIM5_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM5_Init 2 */
-  __HAL_TIM_ENABLE_IT(&htim5,TIM_IT_UPDATE);//更新中断用于溢出计数
+  __HAL_TIM_ENABLE_IT(&htim5,TIM_IT_UPDATE);//鏇存柊涓柇鐢ㄤ簬婧㈠嚭璁℃暟
   /* USER CODE END TIM5_Init 2 */
 
 }

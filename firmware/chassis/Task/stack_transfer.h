@@ -7,6 +7,5 @@ void scan_ball(void);
 void stack_transfer_red(void);
 void stack_transfer_blue(void);
 
-
 void test_action_group(void);
 #endif

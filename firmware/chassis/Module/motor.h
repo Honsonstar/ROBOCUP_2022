@@ -8,21 +8,17 @@
 #define X_direct 1
 #define Y_direct 2
 
-/*µ×ÅÌĞÅÏ¢½á¹¹ÌåÊı¾İÀàĞÍ*/
-typedef struct
-{
-    bool status;        //ÊÇ·ñÊ¹ÄÜµ×ÅÌ
-    float x_speed;      //x·½Ïòµ×ÅÌËÙ¶È
-    float y_speed;      //y·½Ïòµ×ÅÌËÙ¶È
-    float w_speed;      //w·½Ïòµ×ÅÌ½ÇËÙ¶È
+/*åº•ç›˜ä¿¡æ¯ç»“æ„ä½“æ•°æ®ç±»å‹*/
+typedef struct {
+    bool status;   //æ˜¯å¦ä½¿èƒ½åº•ç›˜
+    float x_speed; //xæ–¹å‘åº•ç›˜é€Ÿåº¦
+    float y_speed; //yæ–¹å‘åº•ç›˜é€Ÿåº¦
+    float w_speed; //wæ–¹å‘åº•ç›˜è§’é€Ÿåº¦
 } chassis_t;
 
-
-
-
-void set_chassis_speed (float x, float y, float w);
+void set_chassis_speed(float x, float y, float w);
 void change_chassis_status(bool status);
 void chassis_synthetic_control(void);
-void move_by_encoder(int  direct, int val);
+void move_by_encoder(int direct, int val);
 
 #endif

@@ -4,52 +4,51 @@
 #include <stdint.h>
 #include "time_cnt.h"
 
-#define NULL 0
+#include <stddef.h>
 
 typedef struct pid_paramer {
-    //»ı·ÖÏŞ·ùÖµ
+    //ç§¯åˆ†é™å¹…å€¼
     float integrate_max;
-    //¿ØÖÆ²ÎÊıkp
+    //æ§åˆ¶å‚æ•°kp
     float kp;
-    //¿ØÖÆ²ÎÊıki
+    //æ§åˆ¶å‚æ•°ki
     float ki;
-    //¿ØÖÆ²ÎÊıkd
+    //æ§åˆ¶å‚æ•°kd
     float kd;
-    //Êä³öÏŞ·ù
+    //è¾“å‡ºé™å¹…
     float control_output_limit;
 } pid_paramer_t;
 
-typedef struct pid_data{
-    //ÆÚÍû
+typedef struct pid_data {
+    //æœŸæœ›
     volatile float expect;
-    //·´À¡Öµ
+    //åé¦ˆå€¼
     float feedback;
-    //Æ«²î
+    //åå·®
     float err;
-    //ÉÏ´ÎÆ«²î
+    //ä¸Šæ¬¡åå·®
     float last_err;
-    //ÉÏÉÏ´ÎÆ«²î
+    //ä¸Šä¸Šæ¬¡åå·®
     float last2_err;
-    //»ı·ÖÖµ
+    //ç§¯åˆ†å€¼
     float integrate;
-    //µ¥´ÎÆ«²î
-    float delta;    
-    //Æ«²îÎ¢·Ö
+    //å•æ¬¡åå·®
+    float delta;
+    //åå·®å¾®åˆ†
     float dis_err;
-    //¿ØÖÆÆ÷×ÜÊä³ö
+    //æ§åˆ¶å™¨æ€»è¾“å‡º
     float control_output;
-    //¼ä¸ôÊ±¼ä¼ÆËã
+    //é—´éš”æ—¶é—´è®¡ç®—
     Testime pid_controller_dt;
-    //Ë½ÓĞÊı¾İ
+    //ç§æœ‰æ•°æ®
     void *pri_data;
-    //×Ô¶¨Òå¼ÆËãÆ«²î£¬Æ«²î»ı·Ö»Øµ÷
+    //è‡ªå®šä¹‰è®¡ç®—åå·®ï¼Œåå·®ç§¯åˆ†å›è°ƒ
     void (*err_callback)(struct pid_data *, struct pid_paramer *);
-    //¶ÌÂ·±êÖ¾
+    //çŸ­è·¯æ ‡å¿—
     uint8_t short_circuit_flag;
 } pid_data_t;
 
-extern float  Iout, Pout, Dout;
-
+extern float Iout, Pout, Dout;
 
 typedef void (*pid_callback_t)(struct pid_data *, struct pid_paramer *);
 

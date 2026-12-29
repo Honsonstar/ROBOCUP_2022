@@ -1,54 +1,54 @@
 #include "usart_task.h"
 #include "trackboard.h"
 
-#define START_BYTE_1 0x55     //Ö¡Í·1
-#define START_BYTE_2 0x55     //Ö¡Í·2
-#define END_BYTE 0x88         //Ö¡Î²
+#define START_BYTE_1 0x55 //å¸§å¤´1
+#define START_BYTE_2 0x55 //å¸§å¤´2
+#define END_BYTE 0x88     //å¸§å°¾
 
-/* ·¢ËÍ¸øÖ÷¿ØµÄÑ­¼£ĞÅÏ¢*/
+/* å‘é€ç»™ä¸»æ§çš„å¾ªè¿¹ä¿¡æ¯*/
 uint8_t TRACKING_BOARD_TX_BUF[6];
 
 /**********************************************************************
-  * º¯ÊıÃû£ºpack_bar_message
-  * ÃèÊö: ´ò°üÑ­¼£ĞÅÏ¢
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼špack_bar_message
+  * æè¿°: æ‰“åŒ…å¾ªè¿¹ä¿¡æ¯
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void pack_bar_message(bool frontbar[],bool backbar[],bool sidebar[]){
-    uint8_t front_message = 0; 
+void pack_bar_message(bool frontbar[], bool backbar[], bool sidebar[])
+{
+    uint8_t front_message = 0;
     uint8_t back_message = 0;
     uint8_t side_message = 0;
-	TRACKING_BOARD_TX_BUF[0] = START_BYTE_1;
-	TRACKING_BOARD_TX_BUF[1] = START_BYTE_2;
-    for(int i=1; i<=8; i++){
-		front_message  <<= 1 ;
+    TRACKING_BOARD_TX_BUF[0] = START_BYTE_1;
+    TRACKING_BOARD_TX_BUF[1] = START_BYTE_2;
+    for (int i = 1; i <= 8; i++) {
+        front_message <<= 1;
         front_message |= frontbar[i];
-	}
+    }
 
-    for(int i=1; i<=8; i++){
-		back_message  <<= 1 ;
+    for (int i = 1; i <= 8; i++) {
+        back_message <<= 1;
         back_message |= backbar[i];
-	}
-    
-    for(int i=1; i<=8; i++){
-		side_message  <<= 1 ;
+    }
+
+    for (int i = 1; i <= 8; i++) {
+        side_message <<= 1;
         side_message |= sidebar[i];
-	}    
-     
+    }
+
     TRACKING_BOARD_TX_BUF[2] = front_message;
     TRACKING_BOARD_TX_BUF[3] = back_message;
     TRACKING_BOARD_TX_BUF[4] = side_message;
-	TRACKING_BOARD_TX_BUF[5] = END_BYTE;
+    TRACKING_BOARD_TX_BUF[5] = END_BYTE;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºsend_tracking_message
-  * ÃèÊö: ÏòÖ÷¿Ø·¢ËÍÑ­¼£ĞÅÏ¢
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šsend_tracking_message
+  * æè¿°: å‘ä¸»æ§å‘é€å¾ªè¿¹ä¿¡æ¯
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void send_tracking_message()
 {
-    HAL_UART_Transmit(&huart2,TRACKING_BOARD_TX_BUF,6,50);
+    HAL_UART_Transmit(&huart2, TRACKING_BOARD_TX_BUF, 6, 50);
 }
-

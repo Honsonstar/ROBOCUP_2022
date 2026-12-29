@@ -1,89 +1,84 @@
 #include "pid.h"
 
-#define ABS(X)  (((X) > 0)? (X) : -(X))
+#define ABS(X) (((X) > 0) ? (X) : -(X))
 
-float  Iout = 0;
-float  Pout = 0;
-float  Dout = 0;
+float Iout = 0;
+float Pout = 0;
+float Dout = 0;
 /**********************************************************************************************************
-*º¯ Êý Ãû: pid_control
-*¹¦ÄÜËµÃ÷: pid¿ØÖÆÆ÷¼ÆËã
-*ÐÎ    ²Î: pid¿ØÖÆÆ÷Êý¾Ý½á¹¹Ìå pid¿ØÖÆÆ÷²ÎÊý
-*·µ »Ø Öµ: Êä³öÁ¿
+*å‡½ æ•° å: pid_control
+*åŠŸèƒ½è¯´æ˜Ž: pidæŽ§åˆ¶å™¨è®¡ç®—
+*å½¢    å‚: pidæŽ§åˆ¶å™¨æ•°æ®ç»“æž„ä½“ pidæŽ§åˆ¶å™¨å‚æ•°
+*è¿” å›ž å€¼: è¾“å‡ºé‡
 **********************************************************************************************************/
 float pid_positional(pid_data_t *data, pid_paramer_t *para)
 {
-	float controller_dt;
-    //¶ÌÂ·Ö±½ÓÊä³öÆÚ´ýÖµ
-	if (data->short_circuit_flag) {
-		data->control_output = data->expect;
-		return data->control_output;
-	}
-	//»ñÈ¡dt
-	Get_Time_Period(&data->pid_controller_dt);
-	controller_dt = data->pid_controller_dt.Time_Delta / 1000000.0;
-	//µÚÒ»´Î¼ÆËã¼ä¸ôÊ±¼ä½«³öÏÖ¼ä¸ôÊ±¼äºÜ´óµÄÇé¿ö
-	if (controller_dt < 0.001f)
-		return 0;
-	//±£´æÉÏ´ÎÆ«²î
-	data->last_err = data->err;
-	//ÆÚÍû¼õÈ¥·´À¡µÃµ½Æ«²î			  
-	data->err = data->expect - data->feedback;
-	//¼ÆËãÆ«²îÎ¢·Ö
-	data->dis_err = data->err - data->last_err;
-	//×Ô¶¨ÒåÆ«²îÎ¢·Ö´¦Àí
-	if (data->err_callback)
-		data->err_callback(data, para);
-	//»ý·ÖÏÞ·ù
-	if (para->integrate_max) {
-		if (data->integrate >= para->integrate_max)
-			data->integrate = para->integrate_max;
-		if (data->integrate <= -para->integrate_max)
-			data->integrate = -para->integrate_max;
-	}
+    float controller_dt;
+    //çŸ­è·¯ç›´æŽ¥è¾“å‡ºæœŸå¾…å€¼
+    if (data->short_circuit_flag) {
+        data->control_output = data->expect;
+        return data->control_output;
+    }
+    //èŽ·å–dt
+    Get_Time_Period(&data->pid_controller_dt);
+    controller_dt = data->pid_controller_dt.Time_Delta / 1000000.0;
+    //ç¬¬ä¸€æ¬¡è®¡ç®—é—´éš”æ—¶é—´å°†å‡ºçŽ°é—´éš”æ—¶é—´å¾ˆå¤§çš„æƒ…å†µ
+    if (controller_dt < 0.001f)
+        return 0;
+    //ä¿å­˜ä¸Šæ¬¡åå·®
+    data->last_err = data->err;
+    //æœŸæœ›å‡åŽ»åé¦ˆå¾—åˆ°åå·®
+    data->err = data->expect - data->feedback;
+    //è®¡ç®—åå·®å¾®åˆ†
+    data->dis_err = data->err - data->last_err;
+    //è‡ªå®šä¹‰åå·®å¾®åˆ†å¤„ç†
+    if (data->err_callback)
+        data->err_callback(data, para);
+    //ç§¯åˆ†é™å¹…
+    if (para->integrate_max) {
+        if (data->integrate >= para->integrate_max)
+            data->integrate = para->integrate_max;
+        if (data->integrate <= -para->integrate_max)
+            data->integrate = -para->integrate_max;
+    }
     data->integrate += para->ki * data->err * controller_dt;
-	//×ÜÊä³ö¼ÆËã
-	data->control_output = para->kp * data->err
-		+ data->integrate
-		+ para->kd * data->dis_err;
-	//×ÜÊä³öÏÞ·ù
-	if (para->control_output_limit) {
-		if (data->control_output >= para->control_output_limit)
-			data->control_output = para->control_output_limit;
-		if (data->control_output <= -para->control_output_limit)
-			data->control_output = -para->control_output_limit;
-	}
-	//·µ»Ø×ÜÊä³ö
-	return data->control_output;
+    //æ€»è¾“å‡ºè®¡ç®—
+    data->control_output = para->kp * data->err + data->integrate + para->kd * data->dis_err;
+    //æ€»è¾“å‡ºé™å¹…
+    if (para->control_output_limit) {
+        if (data->control_output >= para->control_output_limit)
+            data->control_output = para->control_output_limit;
+        if (data->control_output <= -para->control_output_limit)
+            data->control_output = -para->control_output_limit;
+    }
+    //è¿”å›žæ€»è¾“å‡º
+    return data->control_output;
 }
 
-
-
 /**********************************************************************************************************
-*º¯ Êý Ãû: pid_incremental
-*¹¦ÄÜËµÃ÷: pid¿ØÖÆÆ÷¼ÆËã(ÔöÁ¿Ê½  ÓÃÓÚµç»úÐÐ×ß×îÍâ²ãpid)
-*ÐÎ    ²Î: pid¿ØÖÆÆ÷Êý¾Ý½á¹¹Ìå pid¿ØÖÆÆ÷²ÎÊý
-*·µ »Ø Öµ: Êä³öÁ¿
+*å‡½ æ•° å: pid_incremental
+*åŠŸèƒ½è¯´æ˜Ž: pidæŽ§åˆ¶å™¨è®¡ç®—(å¢žé‡å¼  ç”¨äºŽç”µæœºè¡Œèµ°æœ€å¤–å±‚pid)
+*å½¢    å‚: pidæŽ§åˆ¶å™¨æ•°æ®ç»“æž„ä½“ pidæŽ§åˆ¶å™¨å‚æ•°
+*è¿” å›ž å€¼: è¾“å‡ºé‡
 **********************************************************************************************************/
 float pid_incremental(pid_data_t *data, pid_paramer_t *para)
 {
     float controller_dt;
-    //¶ÌÂ·Ö±½ÓÊä³öÆÚ´ýÖµ
-    if (data->short_circuit_flag)
-    {
+    //çŸ­è·¯ç›´æŽ¥è¾“å‡ºæœŸå¾…å€¼
+    if (data->short_circuit_flag) {
         data->control_output = data->expect;
         return data->control_output;
     }
-    //»ñÈ¡dt
+    //èŽ·å–dt
     Get_Time_Period(&data->pid_controller_dt);
     controller_dt = data->pid_controller_dt.Time_Delta / 1000000.0;
-    //µÚÒ»´Î¼ÆËã¼ä¸ôÊ±¼ä½«³öÏÖ¼ä¸ôÊ±¼äºÜ´óµÄÇé¿ö
+    //ç¬¬ä¸€æ¬¡è®¡ç®—é—´éš”æ—¶é—´å°†å‡ºçŽ°é—´éš”æ—¶é—´å¾ˆå¤§çš„æƒ…å†µ
     if (controller_dt < 0.001f)
         return 0;
-    //¿ªÊ¼½øÐÐÔöÁ¿Ê½¼ÆËã
+    //å¼€å§‹è¿›è¡Œå¢žé‡å¼è®¡ç®—
     data->last2_err = data->last_err;
     data->last_err = data->err;
-    data->err =  data->expect - data->feedback;
+    data->err = data->expect - data->feedback;
 
     Pout = para->kp * (data->err - data->last_err);
     Iout = para->ki * data->err;
@@ -92,18 +87,16 @@ float pid_incremental(pid_data_t *data, pid_paramer_t *para)
     data->delta = Pout + Iout + Dout;
     data->control_output += data->delta;
 
-    if (para->control_output_limit)
-    {
+    if (para->control_output_limit) {
         if (data->control_output >= para->control_output_limit)
             data->control_output = para->control_output_limit;
         if (data->control_output <= -para->control_output_limit)
             data->control_output = -para->control_output_limit;
     }
-    
-    if(data->expect==0 &&data->err==0) {
+
+    if (data->expect == 0 && data->err == 0) {
         data->control_output = 0;
-    } 
-    //·µ»Ø×ÜÊä³ö
+    }
+    //è¿”å›žæ€»è¾“å‡º
     return data->control_output;
 }
-

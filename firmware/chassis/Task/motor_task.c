@@ -5,53 +5,33 @@ extern double motor_target[5];
 extern int val_track_front;
 extern int val_track_back;
 
-/* ¶¨ÒåËÄ¸öµç»ú½øĞĞpid²Ù×÷µÄÊı¾İ */
+/* å®šä¹‰å››ä¸ªç”µæœºè¿›è¡Œpidæ“ä½œçš„æ•°æ® */
 pid_data_t motor1_pid_data;
 pid_data_t motor2_pid_data;
 pid_data_t motor3_pid_data;
 pid_data_t motor4_pid_data;
 
-/* µç»ú1×îÍâ²ãpid¿ØÖÆ²ÎÊı */
+/* ç”µæœº1æœ€å¤–å±‚pidæ§åˆ¶å‚æ•° */
 pid_paramer_t motor1_pid_paramer = {
-    .integrate_max = 5000,
-    .kp = 10,
-    .ki = 2,
-    .kd = 5,
-    .control_output_limit = 7000
-};
+    .integrate_max = 5000, .kp = 10, .ki = 2, .kd = 5, .control_output_limit = 7000};
 
-/* µç»ú2×îÍâ²ãpid¿ØÖÆ²ÎÊı */
+/* ç”µæœº2æœ€å¤–å±‚pidæ§åˆ¶å‚æ•° */
 pid_paramer_t motor2_pid_paramer = {
-    .integrate_max = 5000,
-    .kp = 80,
-    .ki = 2,
-    .kd = 5,
-    .control_output_limit = 7000
-};
+    .integrate_max = 5000, .kp = 80, .ki = 2, .kd = 5, .control_output_limit = 7000};
 
-/* µç»ú3×îÍâ²ãpid¿ØÖÆ²ÎÊı */
+/* ç”µæœº3æœ€å¤–å±‚pidæ§åˆ¶å‚æ•° */
 pid_paramer_t motor3_pid_paramer = {
-    .integrate_max = 5000,
-    .kp = 80,
-    .ki = 2,
-    .kd = 5,
-    .control_output_limit = 7000
-};
+    .integrate_max = 5000, .kp = 80, .ki = 2, .kd = 5, .control_output_limit = 7000};
 
-/* µç»ú4×îÍâ²ãpid¿ØÖÆ²ÎÊı */
+/* ç”µæœº4æœ€å¤–å±‚pidæ§åˆ¶å‚æ•° */
 pid_paramer_t motor4_pid_paramer = {
-    .integrate_max = 5000,
-    .kp = 80,
-    .ki = 2,
-    .kd = 5,
-    .control_output_limit = 7000
-};
+    .integrate_max = 5000, .kp = 80, .ki = 2, .kd = 5, .control_output_limit = 7000};
 
 /**********************************************************************
-  * º¯ÊıÃû£ºmotor_pid_data_init
-  * ÃèÊö: ³õÊ¼»¯µç»úpidÊı¾İ
-  * ²ÎÊı£ºmotor_pid_data½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šmotor_pid_data_init
+  * æè¿°: åˆå§‹åŒ–ç”µæœºpidæ•°æ®
+  * å‚æ•°ï¼šmotor_pid_dataç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void motor_pid_data_init(pid_data_t *motor_pid_data)
 {
@@ -60,7 +40,7 @@ void motor_pid_data_init(pid_data_t *motor_pid_data)
 
     motor_pid_data->err = 0;
     motor_pid_data->last_err = 0;
-    motor_pid_data->last2_err=0;
+    motor_pid_data->last2_err = 0;
     motor_pid_data->integrate = 0;
     motor_pid_data->delta = 0;
     motor_pid_data->dis_err = 0;
@@ -73,48 +53,44 @@ void motor_pid_data_init(pid_data_t *motor_pid_data)
 }
 
 /**********************************************************************************************************
-*º¯ Êı Ãû: read_freq
-*¹¦ÄÜËµÃ÷: ¶ÁÈ¡motor½á¹¹ÌåÖĞµÄfreq²¢·µ»Ø
-*ĞÎ    ²Î: motor½á¹¹ÌåµÄµØÖ· 
-*·µ »Ø Öµ: µç»ú×ª¶¯ÆµÂÊ£¨·´Ó¦ËÙ¶È£©
+*å‡½ æ•° å: read_freq
+*åŠŸèƒ½è¯´æ˜: è¯»å–motorç»“æ„ä½“ä¸­çš„freqå¹¶è¿”å›
+*å½¢    å‚: motorç»“æ„ä½“çš„åœ°å€
+*è¿” å› å€¼: ç”µæœºè½¬åŠ¨é¢‘ç‡ï¼ˆååº”é€Ÿåº¦ï¼‰
 **********************************************************************************************************/
 int32_t read_freq(motor_t *motor)
-{   double temp = motor->freq;
+{
+    double temp = motor->freq;
     motor->freq = 0;
-	return temp;
+    return temp;
 }
 
-
 /**********************************************************************************************************
-*º¯ Êı Ãû: motor_pid
-*¹¦ÄÜËµÃ÷: µç»úpid
-*ĞÎ    ²Î: ÎŞ 
-*·µ »Ø Öµ: ÎŞ
+*å‡½ æ•° å: motor_pid
+*åŠŸèƒ½è¯´æ˜: ç”µæœºpid
+*å½¢    å‚: æ— 
+*è¿” å› å€¼: æ— 
 **********************************************************************************************************/
 void motor_pid()
 {
-   /*¼ÆËãµç»ú×îÖÕÄ¿±êÖµ*/
-   motor1_pid_data.expect = motor_target[1] + val_track_front + val_track_back;
-   motor2_pid_data.expect = motor_target[2] + val_track_front + val_track_back;
-   motor3_pid_data.expect = motor_target[3] + val_track_front + val_track_back;
-   motor4_pid_data.expect = motor_target[4] + val_track_front + val_track_back;
-  
-   /*¶ÁÈ¡µ±Ç°µç»ú×ªËÙ*/
-   motor1_pid_data.feedback = read_freq(&motor1);
-   motor2_pid_data.feedback = read_freq(&motor2);
-   motor3_pid_data.feedback = read_freq(&motor3);
-   motor4_pid_data.feedback = read_freq(&motor4);
-  
-   /*½øĞĞpidÔËËã ²¢½«Êä³öÖµ×¢Èëµç»úÍ¨µÀ*/
-   set_motor_speed(&motor4, pid_incremental(&motor4_pid_data,&motor4_pid_paramer));
-   set_motor_speed(&motor1, pid_incremental(&motor1_pid_data,&motor1_pid_paramer));
-   set_motor_speed(&motor2, pid_incremental(&motor2_pid_data,&motor2_pid_paramer));
-   set_motor_speed(&motor3, pid_incremental(&motor3_pid_data,&motor3_pid_paramer));
-   
-   printf("%f  %f  %f  %f\r\n",motor1_pid_data.expect ,motor2_pid_data.expect ,motor3_pid_data.expect ,motor4_pid_data.expect);
-   //printf("%f,%f,%f,%f,%f,%f\r\n",motor1_pid_data.feedback,motor2_pid_data.feedback,motor3_pid_data.feedback,motor4_pid_data.feedback,motor1_pid_data.expect,motor3_pid_data.expect); 
+    /*è®¡ç®—ç”µæœºæœ€ç»ˆç›®æ ‡å€¼*/
+    motor1_pid_data.expect = motor_target[1] + val_track_front + val_track_back;
+    motor2_pid_data.expect = motor_target[2] + val_track_front + val_track_back;
+    motor3_pid_data.expect = motor_target[3] + val_track_front + val_track_back;
+    motor4_pid_data.expect = motor_target[4] + val_track_front + val_track_back;
+
+    /*è¯»å–å½“å‰ç”µæœºè½¬é€Ÿ*/
+    motor1_pid_data.feedback = read_freq(&motor1);
+    motor2_pid_data.feedback = read_freq(&motor2);
+    motor3_pid_data.feedback = read_freq(&motor3);
+    motor4_pid_data.feedback = read_freq(&motor4);
+
+    /*è¿›è¡Œpidè¿ç®— å¹¶å°†è¾“å‡ºå€¼æ³¨å…¥ç”µæœºé€šé“*/
+    set_motor_speed(&motor4, pid_incremental(&motor4_pid_data, &motor4_pid_paramer));
+    set_motor_speed(&motor1, pid_incremental(&motor1_pid_data, &motor1_pid_paramer));
+    set_motor_speed(&motor2, pid_incremental(&motor2_pid_data, &motor2_pid_paramer));
+    set_motor_speed(&motor3, pid_incremental(&motor3_pid_data, &motor3_pid_paramer));
+
+    printf("%f  %f  %f  %f\r\n", motor1_pid_data.expect, motor2_pid_data.expect,
+           motor3_pid_data.expect, motor4_pid_data.expect);
 }
-
-
-
-

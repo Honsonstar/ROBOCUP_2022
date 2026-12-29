@@ -4,12 +4,11 @@
 #include "usart.h"
 #include <stdbool.h>
 
-/* Ä£¿éÉÏ´«ÓĞĞ§Êı¾İ³¤¶È */
+/* æ¨¡å—ä¸Šä¼ æœ‰æ•ˆæ•°æ®é•¿åº¦ */
 #define ATKP_MAX_DATA_SIZE 6
 
-/*Í¨Ñ¶Êı¾İ½á¹¹*/
-typedef struct
-{
+/*é€šè®¯æ•°æ®ç»“æ„*/
+typedef struct {
     uint8_t startByte1;
     uint8_t startByte2;
     uint8_t msgID;
@@ -20,9 +19,8 @@ typedef struct
 
 extern IMU901_t rxPacket_imu901;
 
-/* ×ËÌ¬½ÇÊı¾İ½á¹¹Ìå */
-typedef struct
-{
+/* å§¿æ€è§’æ•°æ®ç»“æ„ä½“ */
+typedef struct {
     UART_HandleTypeDef *huart;
     float roll;
     float pitch;
@@ -30,11 +28,11 @@ typedef struct
     float target_angle;
     float refer_angle;
     bool status;
-} ATTITUDE_t ;
+} ATTITUDE_t;
 
 extern bool if_imu_open;
 
-extern ATTITUDE_t attitude;		
+extern ATTITUDE_t attitude;
 
 void receive_imu901_IRQ(ATTITUDE_t *attitude);
 void receive_imu901_Init(ATTITUDE_t *attitude);

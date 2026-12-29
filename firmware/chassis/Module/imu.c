@@ -1,23 +1,22 @@
 #include "imu.h"
 
-#define UP_BYTE1 		0x55        //Ö¡Í·1
-#define UP_BYTE2 		0x55        //Ö¡Í·2
-#define UP_ATTITUDE     0x01		//×ËÌ¬½ÇID
+#define UP_BYTE1 0x55    //å¸§å¤´1
+#define UP_BYTE2 0x55    //å¸§å¤´2
+#define UP_ATTITUDE 0x01 //å§¿æ€è§’ID
 
-#define RECEIVE_OK  1       //³É¹¦½âÎö±êÖ¾
+#define RECEIVE_OK 1 //æˆåŠŸè§£ææ ‡å¿—
 
-/* Ä£¿éÉÏ´«ÓĞĞ§Êı¾İ³¤¶È */
+/* æ¨¡å—ä¸Šä¼ æœ‰æ•ˆæ•°æ®é•¿åº¦ */
 #define ATKP_MAX_DATA_SIZE 6
 
-/* Ä£¿éÉÏ´«×ËÌ¬½ÇÊı¾İ */
-ATTITUDE_t  attitude;		  
+/* æ¨¡å—ä¸Šä¼ å§¿æ€è§’æ•°æ® */
+ATTITUDE_t attitude;
 
-/* ´®¿Ú½ÓÊÕÊı¾İ°ü */
-IMU901_t    rxPacket_imu901;
+/* ä¸²å£æ¥æ”¶æ•°æ®åŒ… */
+IMU901_t rxPacket_imu901;
 
-/* ´®¿Ú½ÓÊÕÊı¾İ°üÁ÷³Ì */
-static enum
-{
+/* ä¸²å£æ¥æ”¶æ•°æ®åŒ…æµç¨‹ */
+static enum {
     waitForStartByte1,
     waitForStartByte2,
     waitForMsgID,
@@ -26,147 +25,132 @@ static enum
     waitForChksum1,
 } rxState = waitForStartByte1;
 
-/* ÖĞ¶Ï½ÓÊÕ»º³åÇø */
+/* ä¸­æ–­æ¥æ”¶ç¼“å†²åŒº */
 uint8_t IMU901_Rx_buffer;
 
-/* ÊÇ·ñ½ÓÊÕÍÓÂİÒÇÊı¾İ */
+/* æ˜¯å¦æ¥æ”¶é™€èºä»ªæ•°æ® */
 bool if_imu_open = false;
 
 /**********************************************************************
-  * º¯ÊıÃû£ºreceive_imu901_Init
-  * ÃèÊö: ³õÊ¼»¯´®¿Ú5 
-  * ²ÎÊı£ºÑ­¼£°åĞÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šreceive_imu901_Init
+  * æè¿°: åˆå§‹åŒ–ä¸²å£5
+  * å‚æ•°ï¼šå¾ªè¿¹æ¿ä¿¡æ¯ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void receive_imu901_Init(ATTITUDE_t *attitude){
-	attitude->huart=&huart5;
-    HAL_UART_Receive_IT(attitude->huart,&IMU901_Rx_buffer, 1);
+void receive_imu901_Init(ATTITUDE_t *attitude)
+{
+    attitude->huart = &huart5;
+    HAL_UART_Receive_IT(attitude->huart, &IMU901_Rx_buffer, 1);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºreceive_imu901_IRQ
-  * ÃèÊö: ´®¿Ú5ÖĞ¶Ï½ÓÊÕÒ»¸ö×Ö½Ú
-  * ²ÎÊı£º×ËÌ¬½ÇĞÅÏ¢½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šreceive_imu901_IRQ
+  * æè¿°: ä¸²å£5ä¸­æ–­æ¥æ”¶ä¸€ä¸ªå­—èŠ‚
+  * å‚æ•°ï¼šå§¿æ€è§’ä¿¡æ¯ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void receive_imu901_IRQ(ATTITUDE_t *attitude)
 {
-     if(RECEIVE_OK==unpacked_imu901(IMU901_Rx_buffer)) {
+    if (RECEIVE_OK == unpacked_imu901(IMU901_Rx_buffer)) {
         Get_imu901(&rxPacket_imu901);
-     }
-     HAL_UART_Receive_IT(attitude->huart,&IMU901_Rx_buffer, 1); 
+    }
+    HAL_UART_Receive_IT(attitude->huart, &IMU901_Rx_buffer, 1);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºunpacked_imu901
-  * ÃèÊö: ½âÎöimu901´«»Øµ¥¸ö×Ö½ÚĞÅÏ¢
-  * ²ÎÊı£º»º³åÇø
-  * ·µ»ØÖµ:½âÎö³É¹¦ 1      ½âÎöÊ§°Ü 0
+  * å‡½æ•°åï¼šunpacked_imu901
+  * æè¿°: è§£æimu901ä¼ å›å•ä¸ªå­—èŠ‚ä¿¡æ¯
+  * å‚æ•°ï¼šç¼“å†²åŒº
+  * è¿”å›å€¼:è§£ææˆåŠŸ 1      è§£æå¤±è´¥ 0
 ***********************************************************************/
 uint8_t unpacked_imu901(uint8_t ch)
 {
     static uint8_t cksum = 0, dataIndex = 0;
 
-    switch (rxState)
-    {
-        case waitForStartByte1:
-            if (ch == UP_BYTE1)
-            {
-                rxState = waitForStartByte2;
-                rxPacket_imu901.startByte1 = ch;
-            }
+    switch (rxState) {
+    case waitForStartByte1:
+        if (ch == UP_BYTE1) {
+            rxState = waitForStartByte2;
+            rxPacket_imu901.startByte1 = ch;
+        }
 
-            cksum = ch;
-            break;
+        cksum = ch;
+        break;
 
-        case waitForStartByte2:
-            if (ch == UP_BYTE2)
-            {
-                rxState = waitForMsgID;
-                rxPacket_imu901.startByte2 = ch;
-            }
-            else
-            {
-                rxState = waitForStartByte1;
-            }
-
-            cksum += ch;
-            break;
-
-        case waitForMsgID:
-			rxPacket_imu901.msgID = ch;
-            rxState = waitForDataLength;
-            cksum += ch;
-            break;
-
-        case waitForDataLength:
-            if (ch <= ATKP_MAX_DATA_SIZE)
-            {
-                rxPacket_imu901.dataLen = ch;
-                dataIndex = 0;
-                rxState = (ch > 0) ? waitForData : waitForChksum1;	/*ch=0,Êı¾İ³¤¶ÈÎª0£¬Ğ£Ñé1*/
-                cksum += ch;
-            }
-            else
-            {
-                rxState = waitForStartByte1;
-            }
-
-            break;
-
-        case waitForData:
-            rxPacket_imu901.data[dataIndex] = ch;
-            dataIndex++;
-            cksum += ch;
-
-            if (dataIndex == rxPacket_imu901.dataLen)
-            {
-                rxState = waitForChksum1;
-            }
-
-            break;
-
-        case waitForChksum1:
-            if (cksum == ch)	/*!< Ğ£×¼ÕıÈ··µ»Ø1 */
-            {
-                rxPacket_imu901.checkSum = cksum;
-
-                return 1;
-            }
-            else	/*!< Ğ£Ñé´íÎó */
-            {
-                rxState = waitForStartByte1;
-            }
-
+    case waitForStartByte2:
+        if (ch == UP_BYTE2) {
+            rxState = waitForMsgID;
+            rxPacket_imu901.startByte2 = ch;
+        } else {
             rxState = waitForStartByte1;
-            break;
+        }
 
-        default:
+        cksum += ch;
+        break;
+
+    case waitForMsgID:
+        rxPacket_imu901.msgID = ch;
+        rxState = waitForDataLength;
+        cksum += ch;
+        break;
+
+    case waitForDataLength:
+        if (ch <= ATKP_MAX_DATA_SIZE) {
+            rxPacket_imu901.dataLen = ch;
+            dataIndex = 0;
+            rxState = (ch > 0) ? waitForData : waitForChksum1; /*ch=0,æ•°æ®é•¿åº¦ä¸º0ï¼Œæ ¡éªŒ1*/
+            cksum += ch;
+        } else {
             rxState = waitForStartByte1;
-            break;
+        }
+
+        break;
+
+    case waitForData:
+        rxPacket_imu901.data[dataIndex] = ch;
+        dataIndex++;
+        cksum += ch;
+
+        if (dataIndex == rxPacket_imu901.dataLen) {
+            rxState = waitForChksum1;
+        }
+
+        break;
+
+    case waitForChksum1:
+        if (cksum == ch) /*!< æ ¡å‡†æ­£ç¡®è¿”å›1 */
+        {
+            rxPacket_imu901.checkSum = cksum;
+
+            return 1;
+        } else /*!< æ ¡éªŒé”™è¯¯ */
+        {
+            rxState = waitForStartByte1;
+        }
+
+        rxState = waitForStartByte1;
+        break;
+
+    default:
+        rxState = waitForStartByte1;
+        break;
     }
     return 0;
 }
 
-
 /**********************************************************************
-  * º¯ÊıÃû£ºGet_imu901
-  * ÃèÊö: »ñÈ¡imu´«»ØÊı¾İÖ¡ÖĞµÄ×ËÌ¬½ÇĞÅÏ¢
-  * ²ÎÊı£ºÍ¨Ñ¶Êı¾İ½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šGet_imu901
+  * æè¿°: è·å–imuä¼ å›æ•°æ®å¸§ä¸­çš„å§¿æ€è§’ä¿¡æ¯
+  * å‚æ•°ï¼šé€šè®¯æ•°æ®ç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void Get_imu901(IMU901_t *packet)
 {
-    /* ×ËÌ¬½Ç */
-    if (packet->msgID == UP_ATTITUDE)
-    {
-//        int16_t data = (int16_t) (packet->data[1] << 8) | packet->data[0];
-//        attitude.roll = (float) data / 32768 * 180;
+    /* å§¿æ€è§’ */
+    if (packet->msgID == UP_ATTITUDE) {
+        //        int16_t data = (int16_t) (packet->data[1] << 8) | packet->data[0];
 
-//        data = (int16_t) (packet->data[3] << 8) | packet->data[2];
-//        attitude.pitch = (float) data / 32768 * 180;
-        
-        int16_t data = (int16_t) (packet->data[5] << 8) | packet->data[4];
-        attitude.yaw = (float) data / 32768 * 180;
+        int16_t data = (int16_t)(packet->data[5] << 8) | packet->data[4];
+        attitude.yaw = (float)data / 32768 * 180;
     }
 }

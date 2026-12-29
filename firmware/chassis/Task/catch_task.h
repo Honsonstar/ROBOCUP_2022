@@ -8,6 +8,6 @@ void Catch_disc(void);
 void final_Catch_disc_red(void);
 void final_Catch_disc_blue(void);
 
-void qiuqiuni_delay(void);
+void wait_for_arm(void);
 
 #endif

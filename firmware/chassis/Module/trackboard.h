@@ -4,20 +4,20 @@
 #include "usart.h"
 #include <stdbool.h>
 
-/* Ñ­¼£°åidĞÅÏ¢ */
-typedef enum {      
+/* å¾ªè¿¹æ¿idä¿¡æ¯ */
+typedef enum {
     FRONT_BAR,
     SIDE_BAR,
-    BACK_BAR,    
+    BACK_BAR,
 } bar_id_t;
 
-/* Ñ­¼£°å×ÜĞÅÏ¢ */
+/* å¾ªè¿¹æ¿æ€»ä¿¡æ¯ */
 typedef struct {
-  UART_HandleTypeDef *huart;
-  int16_t div;
-  bar_id_t id;
-  bool ttl_msg[9];
-  bool status;
+    UART_HandleTypeDef *huart;
+    int16_t div;
+    bar_id_t id;
+    bool ttl_msg[9];
+    bool status;
 } TRACKINGBOARD_t;
 
 extern TRACKINGBOARD_t front_bar;
@@ -28,4 +28,3 @@ void receive_trackboard_Init(TRACKINGBOARD_t *trackboard);
 void receive_trackboard_IRQ(TRACKINGBOARD_t *trackboard);
 void Get_trackboard(TRACKINGBOARD_t *trackboard);
 #endif
-

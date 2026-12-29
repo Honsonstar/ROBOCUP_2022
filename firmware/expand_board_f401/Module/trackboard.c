@@ -1,52 +1,52 @@
 #include "trackboard.h"
 
-/* ´æ´¢Ñ­¼£°å·µ»ØµçÆ½×´Ì¬*/
+/* å­˜å‚¨å¾ªè¿¹æ¿è¿”å›ç”µå¹³çŠ¶æ€*/
 bool front_bar[9];
 bool back_bar[9];
 bool side_bar[9];
 
-/* ¼ÆËãÑ­¼£Æ«²îÖµËùÓÃÈ¨ÖØ*/
-float weight[9] = {0,-4,-3,-2,-1,1,2,3,4};   //×óÆ«Îª¸º  ÓÒÆ«ÎªÕı
+/* è®¡ç®—å¾ªè¿¹åå·®å€¼æ‰€ç”¨æƒé‡*/
+float weight[9] = {0, -4, -3, -2, -1, 1, 2, 3, 4}; //å·¦åä¸ºè´Ÿ  å³åä¸ºæ­£
 
+/* å‰æ–¹å¾ªè¿¹æ¿æ‰€éœ€GPIOå£*/
+#define read_PB15_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15) //D1
+#define read_PB14_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) //D2
+#define read_PB13_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_13) //D3
+#define read_PB12_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) //D4
+#define read_PB10_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_10) //D5
+#define read_PB1_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1)   //D6
+#define read_PB0_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0)   //D7
+#define read_PA7_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_7)   //D8
 
-/* Ç°·½Ñ­¼£°åËùĞèGPIO¿Ú*/
-#define    read_PB15_in      HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_15)          //D1
-#define    read_PB14_in      HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_14)          //D2
-#define    read_PB13_in      HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_13)          //D3
-#define    read_PB12_in      HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_12)          //D4
-#define    read_PB10_in      HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_10)          //D5
-#define    read_PB1_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_1)           //D6
-#define    read_PB0_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_0)           //D7
-#define    read_PA7_in       HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_7)           //D8
+/* åæ–¹å¾ªè¿¹æ¿æ‰€éœ€GPIOå£*/
+#define read_PC15_in HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_15) //D1
+#define read_PC14_in HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_14) //D2
+#define read_PC13_in HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13) //D3
+#define read_PB9_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9)   //D4
+#define read_PB8_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_8)   //D5
+#define read_PB7_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_7)   //D6
+#define read_PB6_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_6)   //D7
+#define read_PB5_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_5)   //D8
 
-/* ºó·½Ñ­¼£°åËùĞèGPIO¿Ú*/
-#define    read_PC15_in      HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_15)          //D1
-#define    read_PC14_in      HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_14)          //D2
-#define    read_PC13_in      HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_13)          //D3
-#define    read_PB9_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_9)           //D4
-#define    read_PB8_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_8)           //D5
-#define    read_PB7_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_7)           //D6
-#define    read_PB6_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_6)           //D7
-#define    read_PB5_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_5)           //D8
-
-/* ²à·½Ñ­¼£°åËùĞèGPIO¿Ú*/
-#define    read_PB4_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_4)           //D1
-#define    read_PB3_in       HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_3)           //D2
-#define    read_PA15_in      HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_15)          //D3
-#define    read_PA12_in      HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_12)          //D4
-#define    read_PA11_in      HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_11)          //D5
-#define    read_PA10_in      HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_10)          //D6
-#define    read_PA9_in       HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_9)           //D7
-#define    read_PA8_in       HAL_GPIO_ReadPin(GPIOA,GPIO_PIN_8)           //D8
+/* ä¾§æ–¹å¾ªè¿¹æ¿æ‰€éœ€GPIOå£*/
+#define read_PB4_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_4)   //D1
+#define read_PB3_in HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_3)   //D2
+#define read_PA15_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_15) //D3
+#define read_PA12_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_12) //D4
+#define read_PA11_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_11) //D5
+#define read_PA10_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10) //D6
+#define read_PA9_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_9)   //D7
+#define read_PA8_in HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_8)   //D8
 
 /**********************************************************************
-  * º¯ÊıÃû£ºread_frontbar
-  * ÃèÊö: ¶ÁÈ¡Ç°·½Ñ­¼£°å¼¤¹â¼ì²â·µ»ØµçÆ½×´Ì¬ ###ºÚÉ«·µ»Ø0 °×É«·µ»Ø1###
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šread_frontbar
+  * æè¿°: è¯»å–å‰æ–¹å¾ªè¿¹æ¿æ¿€å…‰æ£€æµ‹è¿”å›ç”µå¹³çŠ¶æ€ ###é»‘è‰²è¿”å›0 ç™½è‰²è¿”å›1###
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void read_frontbar(){
-    front_bar[1] = !read_PB15_in;                  
+void read_frontbar()
+{
+    front_bar[1] = !read_PB15_in;
     front_bar[2] = !read_PB14_in;
     front_bar[3] = !read_PB13_in;
     front_bar[4] = !read_PB12_in;
@@ -57,13 +57,14 @@ void read_frontbar(){
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºread_backbar
-  * ÃèÊö: ¶ÁÈ¡ºó·½Ñ­¼£°å¼¤¹â¼ì²â·µ»ØµçÆ½×´Ì¬ ###ºÚÉ«·µ»Ø0 °×É«·µ»Ø1###
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šread_backbar
+  * æè¿°: è¯»å–åæ–¹å¾ªè¿¹æ¿æ¿€å…‰æ£€æµ‹è¿”å›ç”µå¹³çŠ¶æ€ ###é»‘è‰²è¿”å›0 ç™½è‰²è¿”å›1###
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void read_backbar(){
-    back_bar[1] = !read_PC15_in;                  
+void read_backbar()
+{
+    back_bar[1] = !read_PC15_in;
     back_bar[2] = !read_PC14_in;
     back_bar[3] = !read_PC13_in;
     back_bar[4] = !read_PB9_in;
@@ -74,13 +75,14 @@ void read_backbar(){
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºread_sidebar
-  * ÃèÊö: ¶ÁÈ¡²à·½Ñ­¼£°å¼¤¹â¼ì²â·µ»ØµçÆ½×´Ì¬ ###ºÚÉ«·µ»Ø0 °×É«·µ»Ø1###
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šread_sidebar
+  * æè¿°: è¯»å–ä¾§æ–¹å¾ªè¿¹æ¿æ¿€å…‰æ£€æµ‹è¿”å›ç”µå¹³çŠ¶æ€ ###é»‘è‰²è¿”å›0 ç™½è‰²è¿”å›1###
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void read_sidebar(){
-    side_bar[1] = !read_PB4_in;                  
+void read_sidebar()
+{
+    side_bar[1] = !read_PB4_in;
     side_bar[2] = !read_PB3_in;
     side_bar[3] = !read_PA15_in;
     side_bar[4] = !read_PA12_in;
@@ -91,16 +93,16 @@ void read_sidebar(){
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºcalculate_diviation
-  * ÃèÊö: ¼ÆËãÑ­¼£°åµÄÆ«ÀëÖµ
-  * ²ÎÊı£ºµçÆ½ĞÅÏ¢Êı×é   ÅäÌ×È¨ÖØ
-  * ·µ»ØÖµ:Æ«ÀëÂ·¾¶Öµ
+  * å‡½æ•°åï¼šcalculate_diviation
+  * æè¿°: è®¡ç®—å¾ªè¿¹æ¿çš„åç¦»å€¼
+  * å‚æ•°ï¼šç”µå¹³ä¿¡æ¯æ•°ç»„   é…å¥—æƒé‡
+  * è¿”å›å€¼:åç¦»è·¯å¾„å€¼
 ***********************************************************************/
-int calculate_diviation(bool bar[],float weight[])
+int calculate_diviation(bool bar[], float weight[])
 {
-    int div=0;
-    for(int i=1;i<=8;i++){
-        div+=bar[i]*weight[i];
+    int div = 0;
+    for (int i = 1; i <= 8; i++) {
+        div += bar[i] * weight[i];
     }
     return div;
 }

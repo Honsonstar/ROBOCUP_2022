@@ -2,56 +2,60 @@
 #include "usart.h"
 #include "bsp_delay.h"
 
-/*¹âµçÃÅ¼ì²â*/
+/*å…‰ç”µé—¨æ£€æµ‹*/
 #define photogate_left HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_15)
 #define photogate_right HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_1)
 
-/*ÊÇ·ñÍê³É×ª¶¯±êÖ¾Î»*/
+/*æ˜¯å¦å®Œæˆè½¬åŠ¨æ ‡å¿—ä½*/
 bool span_flag = true;
 
 /**********************************************************************
-  * º¯ÊýÃû£ºspan
-  * ÃèÊö: Ô²ÅÌ×ª¶¯µ½ÏàÓ¦±êºÅ¿ÓÎ»
-  * ²ÎÊý£º¿Ó  Î»    
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šspan
+  * æè¿°: åœ†ç›˜è½¬åŠ¨åˆ°ç›¸åº”æ ‡å·å‘ä½
+  * å‚æ•°ï¼šå‘  ä½
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 void span(int store_id)
 {
-  static int zm_now = 0;
-	int zm_count,zm_dir;
-	//-----------------------------
-	if(span_flag && zm_now == 0 && store_id == 0)
-	{
-		span_flag = false;
-		Set_Steering_anticlockwise(&turnover_steering);
-		while((photogate_left== 0) || (photogate_right== 0));
-		Set_Steering_stop(&turnover_steering);
-		return;
-	}//³õÊ¼»¯span(0)»òÐí¿ÉÒÔ½â¾ö
-	//-----------------------------
-	zm_count = store_id - zm_now;	
-	if(zm_count > 6) zm_count -= 12;
-	else if(zm_count < -6) zm_count += 12;
-	zm_dir = zm_count > 0? 1:-1;
-	zm_now += zm_count;
-	if(zm_now >= 12)  zm_now -= 12;
-	else if(zm_now < 0)	zm_now += 12;
-	if(zm_dir == 1)	Set_Steering_clockwise(&turnover_steering);     //pan = TIM->CCR1 //¿ØÖÆ¶æ»úµÄËÙ¶È  90  210
-	else 	Set_Steering_anticlockwise(&turnover_steering);
-	if( (photogate_left== 1) && (photogate_right == 1))zm_count += zm_dir;    //photo ÊÇºìÍâ¶ÔÉäÆ÷  &&->||
-	//if(photo1 == 1 )zm_count += zm_dir;
-	while(zm_count != 0)
-	{
-    
-		if((photogate_left == 1) && (photogate_right == 1))
-		{
-			//PGout(15) = 0;
-			zm_count -= zm_dir;
-			if(zm_count == 0)	{
-				 Set_Steering_stop(&turnover_steering);
-			   return;
-		  }	//±ê¼Ç
-			while((photogate_left == 1) || (photogate_right == 1));
-		}
-	}
+    static int zm_now = 0;
+    int zm_count, zm_dir;
+    //-----------------------------
+    if (span_flag && zm_now == 0 && store_id == 0) {
+        span_flag = false;
+        Set_Steering_anticlockwise(&turnover_steering);
+        while ((photogate_left == 0) || (photogate_right == 0))
+            ;
+        Set_Steering_stop(&turnover_steering);
+        return;
+    } //åˆå§‹åŒ–span(0)æˆ–è®¸å¯ä»¥è§£å†³
+    //-----------------------------
+    zm_count = store_id - zm_now;
+    if (zm_count > 6)
+        zm_count -= 12;
+    else if (zm_count < -6)
+        zm_count += 12;
+    zm_dir = zm_count > 0 ? 1 : -1;
+    zm_now += zm_count;
+    if (zm_now >= 12)
+        zm_now -= 12;
+    else if (zm_now < 0)
+        zm_now += 12;
+    if (zm_dir == 1)
+        Set_Steering_clockwise(&turnover_steering); //pan = TIM->CCR1 //æŽ§åˆ¶èˆµæœºçš„é€Ÿåº¦  90  210
+    else
+        Set_Steering_anticlockwise(&turnover_steering);
+    if ((photogate_left == 1) && (photogate_right == 1))
+        zm_count += zm_dir; //photo æ˜¯çº¢å¤–å¯¹å°„å™¨  &&->||
+    while (zm_count != 0) {
+
+        if ((photogate_left == 1) && (photogate_right == 1)) {
+            zm_count -= zm_dir;
+            if (zm_count == 0) {
+                Set_Steering_stop(&turnover_steering);
+                return;
+            } //æ ‡è®°
+            while ((photogate_left == 1) || (photogate_right == 1))
+                ;
+        }
+    }
 }

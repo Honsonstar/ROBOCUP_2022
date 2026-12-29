@@ -4,17 +4,15 @@
 #include <stdint.h>
 #include "tim.h"
 
-typedef struct
-{
+typedef struct {
     uint8_t inited;
-    //µ•Œªus
+    //Âçï‰Ωçus
     uint32_t Last_Time;
     uint32_t Now_Time;
     uint32_t Time_Delta;
 } Testime;
 
-typedef struct
-{
+typedef struct {
     uint16_t hour;
     uint16_t minute;
     uint16_t second;
@@ -25,7 +23,5 @@ extern Time_t Time_Sys;
 
 extern volatile uint32_t TIME_ISR_CNT;
 
-//void Get_Time_Init(void);
 void Get_Time_Period(Testime *Time_Lab);
 #endif
-

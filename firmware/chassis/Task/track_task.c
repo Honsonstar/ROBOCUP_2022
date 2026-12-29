@@ -2,35 +2,30 @@
 
 pid_data_t track_pid_data;
 
-/* Ñ­¼£pid¿ØÖÆ²ÎÊı */
+/* å¾ªè¿¹pidæ§åˆ¶å‚æ•° */
 pid_paramer_t track_pid_paramer = {
-    .integrate_max = 5,
-    .kp = 5,
-    .ki = 0,
-    .kd = 0,
-    .control_output_limit = 40
-};
+    .integrate_max = 5, .kp = 5, .ki = 0, .kd = 0, .control_output_limit = 40};
 
-/* ¼ÆËãÑ­¼£Æ«²îÖµËùÓÃÈ¨ÖØ*/
-float front_weight[9] = {0,-4,-3,-2,-1,1,2.5,3.5,4.5};   //×óÆ«Îª¸º  ÓÒÆ«ÎªÕı
-float back_weight[9] = {-4.5,-3.5,-2.5,-1,1,2,3,4,0};    //×óÆ«Îª¸º  ÓÒÆ«ÎªÕı
-												
+/* è®¡ç®—å¾ªè¿¹åå·®å€¼æ‰€ç”¨æƒé‡*/
+float front_weight[9] = {0, -4, -3, -2, -1, 1, 2.5, 3.5, 4.5}; //å·¦åä¸ºè´Ÿ  å³åä¸ºæ­£
+float back_weight[9] = {-4.5, -3.5, -2.5, -1, 1, 2, 3, 4, 0};  //å·¦åä¸ºè´Ÿ  å³åä¸ºæ­£
+
 /**********************************************************************
-  * º¯ÊıÃû£ºset_track_status
-  * ÃèÊö: ÉèÖÃÊÇ·ñ¿ªÆôÑ­¼£
-  * ²ÎÊı£ºtrack_pid_data½á¹¹Ìå   ×´Ì¬
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šset_track_status
+  * æè¿°: è®¾ç½®æ˜¯å¦å¼€å¯å¾ªè¿¹
+  * å‚æ•°ï¼štrack_pid_dataç»“æ„ä½“   çŠ¶æ€
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-void set_track_status(TRACKINGBOARD_t *trackboard,bool status)
+void set_track_status(TRACKINGBOARD_t *trackboard, bool status)
 {
     trackboard->status = status;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtrack_pid_data_init
-  * ÃèÊö: ³õÊ¼»¯Ñ­¼£pidÊı¾İ
-  * ²ÎÊı£ºtrack_pid_data½á¹¹Ìå
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štrack_pid_data_init
+  * æè¿°: åˆå§‹åŒ–å¾ªè¿¹pidæ•°æ®
+  * å‚æ•°ï¼štrack_pid_dataç»“æ„ä½“
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void track_pid_data_init(pid_data_t *track_pid_data)
 {
@@ -39,7 +34,7 @@ void track_pid_data_init(pid_data_t *track_pid_data)
 
     track_pid_data->err = 0;
     track_pid_data->last_err = 0;
-    track_pid_data->last2_err=0;
+    track_pid_data->last2_err = 0;
     track_pid_data->integrate = 0;
     track_pid_data->delta = 0;
     track_pid_data->dis_err = 0;
@@ -52,32 +47,32 @@ void track_pid_data_init(pid_data_t *track_pid_data)
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºcalculate_diviation
-  * ÃèÊö: ¼ÆËãÑ­¼£°åµÄÆ«ÀëÖµ
-  * ²ÎÊı£ºµçÆ½ĞÅÏ¢Êı×é   ÅäÌ×È¨ÖØ
-  * ·µ»ØÖµ:Æ«ÀëÂ·¾¶Öµ
+  * å‡½æ•°åï¼šcalculate_diviation
+  * æè¿°: è®¡ç®—å¾ªè¿¹æ¿çš„åç¦»å€¼
+  * å‚æ•°ï¼šç”µå¹³ä¿¡æ¯æ•°ç»„   é…å¥—æƒé‡
+  * è¿”å›å€¼:åç¦»è·¯å¾„å€¼
 ***********************************************************************/
-int calculate_diviation(TRACKINGBOARD_t *trackboard,float weight[])
+int calculate_diviation(TRACKINGBOARD_t *trackboard, float weight[])
 {
     int div = 0;
-    for(int i=1;i<=8;i++){
+    for (int i = 1; i <= 8; i++) {
         div += trackboard->ttl_msg[i] * weight[i];
     }
     return div;
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºtrack_pid()
-  * ÃèÊö: Ñ­¼£pid
-  * ²ÎÊı£ºÎŞ
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼štrack_pid()
+  * æè¿°: å¾ªè¿¹pid
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-int track_pid(TRACKINGBOARD_t *trackboard,float weight[])
+int track_pid(TRACKINGBOARD_t *trackboard, float weight[])
 {
-    if(trackboard->status == true) {
+    if (trackboard->status == true) {
         track_pid_data.expect = 0;
-        track_pid_data.feedback = calculate_diviation(trackboard,weight);        
-        return pid_positional(&track_pid_data, &track_pid_paramer);    
-    }
-    else return 0;
+        track_pid_data.feedback = calculate_diviation(trackboard, weight);
+        return pid_positional(&track_pid_data, &track_pid_paramer);
+    } else
+        return 0;
 }

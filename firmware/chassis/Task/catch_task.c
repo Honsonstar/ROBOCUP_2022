@@ -7,391 +7,372 @@
 #include "bsp_delay.h"
 #include "walk_task.h"
 
+#define HEIGHT_1 1 //é«˜åº¦1
+#define HEIGHT_2 2 //é«˜åº¦2
+#define HEIGHT_3 3 //é«˜åº¦3
 
-#define HEIGHT_1 1      //¸ß¶È1
-#define HEIGHT_2 2      //¸ß¶È2
-#define HEIGHT_3 3      //¸ß¶È3
-
-/*¼ì²â¸ß¶ÈÓÃµÄºìÍâ*/
+/*æ£€æµ‹é«˜åº¦ç”¨çš„çº¢å¤–*/
 #define SENSOR HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_4)
 
-/*½×ÌİÆ½Ì¨ÖĞ¡¢µÍ¸ß¶È×´Ì¬ÇĞ»»±êÖ¾Î»*/
+/*é˜¶æ¢¯å¹³å°ä¸­ã€ä½é«˜åº¦çŠ¶æ€åˆ‡æ¢æ ‡å¿—ä½*/
 uint8_t flag = 0;
 
-/*½×ÌİÆ½Ì¨×¥È¡¸ß¶È±êÖ¾Î»*/
-uint8_t height = 0; 
+/*é˜¶æ¢¯å¹³å°æŠ“å–é«˜åº¦æ ‡å¿—ä½*/
+uint8_t height = 0;
 
-/*Ğ¡ÇòIC¿¨´æ´¢Ë³Ğò*/
+/*å°çƒICå¡å­˜å‚¨é¡ºåº*/
 uint8_t IDLocation[12] = {0};
 
 extern uint32_t waittime;
 
-
 /**********************************************************************
-  * º¯ÊıÃû£ºCatch_Steppedplatform
-  * ÃèÊö: ×¥È¡½×ÌİÆ½Ì¨µÄ¹ı³Ì(ºì°ë³¡)
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šCatch_Steppedplatform
+  * æè¿°: æŠ“å–é˜¶æ¢¯å¹³å°çš„è¿‡ç¨‹(çº¢åŠåœº)
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
-
-
 
 void Catch_Steppedplatform_red()
 {
-	//delay_ms(100);
-	openmv.message = 0x00;
-    for(int i=0;i<2;i++) {
-			openmv.message = 0x00;
-        servogroup_Stepped_distinguish();   
-				span(i);                                   //×ªµ½¿ÓÎ»1
+    openmv.message = 0x00;
+    for (int i = 0; i < 2; i++) {
+        openmv.message = 0x00;
+        servogroup_Stepped_distinguish();
+        span(i); //è½¬åˆ°å‘ä½1
         delay_ms(800);
-        
-			  //delay_ms(1500);
+
         tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();     //¸æËßopenmv»úĞµ±ÛÒÑ¾­Ì§Æğ
-			
-			delay_ms(800);
-        
-        while(1) {
-						if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 1&&HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 0) goto baohu_stepped;
-					
-            set_chassis_speed(2,12,0);
-						if(SENSOR == 0) flag = 1;       //ËµÃ÷»úÆ÷ÈËĞĞ×ßÒÑ¾­¾­¹ıÁË×î¸ß½×Ìİ
-            //Get_openmv(&openmv);
-            if(openmv.message == 0x01) break;
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped(); //å‘Šè¯‰openmvæœºæ¢°è‡‚å·²ç»æŠ¬èµ·
+
+        delay_ms(800);
+
+        while (1) {
+            if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 1 &&
+                HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 0)
+                goto baohu_stepped;
+
+            set_chassis_speed(2, 12, 0);
+            if (SENSOR == 0)
+                flag = 1; //è¯´æ˜æœºå™¨äººè¡Œèµ°å·²ç»ç»è¿‡äº†æœ€é«˜é˜¶æ¢¯
+            if (openmv.message == 0x01)
+                break;
         }
-				openmv.message = 0;				
-        
-        set_chassis_speed(0,0,0);
-        
-        
-        if(SENSOR == 1&&flag == 0){
-            height = HEIGHT_2;    
+        openmv.message = 0;
+
+        set_chassis_speed(0, 0, 0);
+
+        if (SENSOR == 1 && flag == 0) {
+            height = HEIGHT_2;
         }
-        
-        else if(SENSOR == 0) {
+
+        else if (SENSOR == 0) {
             height = HEIGHT_1;
-        }   
-        
-        else if(SENSOR == 1&&flag == 1) {
+        }
+
+        else if (SENSOR == 1 && flag == 1) {
             height = HEIGHT_3;
         }
-         
-        switch(height){
-            case HEIGHT_1:
-                servogroup_catch_Steppedplatform_1();delay_ms(3000);break;
-            case HEIGHT_2:
-                servogroup_catch_Steppedplatform_2();delay_ms(3000);break;
-            case HEIGHT_3:
-                servogroup_catch_Steppedplatform_3();delay_ms(3500);break;
-        }
-				
-        tell_claw_to_catch();
-        
-        switch(height){
-            case HEIGHT_1:
-                servogroup_Steppedplatform_1_to_storehouse();
-                delay_ms(2500);
-                break;
-            case HEIGHT_2:
-                servogroup_Steppedplatform_2_to_storehouse();
-                delay_ms(2500);
-                break;
-            case HEIGHT_3:
-                servogroup_Steppedplatform_3_to_storehouse();
-                delay_ms(2500);
-                break;
-        }
-        
-        tell_openmv_to_loosen();            //ËÉ¿ª×¦×Ó
-				delay_ms(500);  
-        IDLocation[i]=get_ball_id();        //»ñÈ¡ÇòµÄIC¿¨ÄÚÈİ
-    }          //ÔÚÆ½Ì¨ÉÏ×¥È¡3¸öÇò
-		
-		 
-baohu_stepped:
-		/* ÏòÇ°½ø  Ö±µ½Æ½Ì¨±ßÔµ */
 
-		
-		//delay_ms(2000);
-		
-    while(1) {
+        switch (height) {
+        case HEIGHT_1:
+            servogroup_catch_Steppedplatform_1();
+            delay_ms(3000);
+            break;
+        case HEIGHT_2:
+            servogroup_catch_Steppedplatform_2();
+            delay_ms(3000);
+            break;
+        case HEIGHT_3:
+            servogroup_catch_Steppedplatform_3();
+            delay_ms(3500);
+            break;
+        }
+
+        tell_claw_to_catch();
+
+        switch (height) {
+        case HEIGHT_1:
+            servogroup_Steppedplatform_1_to_storehouse();
+            delay_ms(2500);
+            break;
+        case HEIGHT_2:
+            servogroup_Steppedplatform_2_to_storehouse();
+            delay_ms(2500);
+            break;
+        case HEIGHT_3:
+            servogroup_Steppedplatform_3_to_storehouse();
+            delay_ms(2500);
+            break;
+        }
+
+        tell_openmv_to_loosen(); //æ¾å¼€çˆªå­
+        delay_ms(500);
+        IDLocation[i] = get_ball_id(); //è·å–çƒçš„ICå¡å†…å®¹
+    }
+
+baohu_stepped:
+    /* å‘å‰è¿›  ç›´åˆ°å¹³å°è¾¹ç¼˜ */
+
+    while (1) {
         set_chassis_speed(3, 50, 0);
-        if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 1&&HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 0){
-					set_chassis_speed(0, 0, 0);
-					delay_ms(100);
-					set_chassis_speed(-20,0,0);
-					delay_ms(2000);
-					//move_by_encoder(X_direct,-200);
-					servogroup_Steppedplatform_3_to_storehouse();	
-					break;
-				}
-			}
-		
+        if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 1 &&
+            HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 0) {
+            set_chassis_speed(0, 0, 0);
+            delay_ms(100);
+            set_chassis_speed(-20, 0, 0);
+            delay_ms(2000);
+            servogroup_Steppedplatform_3_to_storehouse();
+            break;
+        }
+    }
 }
 
-
-void qiuqiuni_delay()
+void wait_for_arm()
 {
-	delay_ms(800);
-
+    delay_ms(800);
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºCatch_Steppedplatform_blue
-  * ÃèÊö: ×¥È¡½×ÌİÆ½Ì¨µÄ¹ı³Ì(À¶°ë³¡)
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šCatch_Steppedplatform_blue
+  * æè¿°: æŠ“å–é˜¶æ¢¯å¹³å°çš„è¿‡ç¨‹(è“åŠåœº)
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void Catch_Steppedplatform_blue()
 {
-	openmv.message = 0;
-	    for(int i=0;i<2;i++) {
-				
+    openmv.message = 0;
+    for (int i = 0; i < 2; i++) {
+
         servogroup_Stepped_distinguish();
-				span(i);
-				
-				//walk_line2_to_line_1_red();
-        
-				//qiuqiuni_delay();
-			  //delay_ms(100);
+        span(i);
+
         tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();
-				tell_openmv_to_distinguish_Stepped();  
-				delay_ms(3000);
-				//
-        
-        while(1) {
-            set_chassis_speed(2,-12,0);
-						if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 0&&HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 1) goto baohu_stepped_blue;
-						if(SENSOR == 0) flag = 1;       //ËµÃ÷»úÆ÷ÈËĞĞ×ßÒÑ¾­¾­¹ıÁË×î¸ß½×Ìİ
-            //Get_openmv(&openmv);
-            if(openmv.message == 0x01) break;
-        } 
-				openmv.message = 0;				
-        
-        set_chassis_speed(0,0,0);
-        
-        if(SENSOR == 1&&flag == 0){
-            height = HEIGHT_3;    
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped();
+        tell_openmv_to_distinguish_Stepped();
+        delay_ms(3000);
+
+        while (1) {
+            set_chassis_speed(2, -12, 0);
+            if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 0 &&
+                HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 1)
+                goto baohu_stepped_blue;
+            if (SENSOR == 0)
+                flag = 1; //è¯´æ˜æœºå™¨äººè¡Œèµ°å·²ç»ç»è¿‡äº†æœ€é«˜é˜¶æ¢¯
+            if (openmv.message == 0x01)
+                break;
         }
-        
-        else if(SENSOR == 0) {
+        openmv.message = 0;
+
+        set_chassis_speed(0, 0, 0);
+
+        if (SENSOR == 1 && flag == 0) {
+            height = HEIGHT_3;
+        }
+
+        else if (SENSOR == 0) {
             height = HEIGHT_1;
-        }   
-        
-        else if(SENSOR == 1&&flag == 1) {
+        }
+
+        else if (SENSOR == 1 && flag == 1) {
             height = HEIGHT_2;
         }
-         
-        switch(height){
-            case HEIGHT_1:
-                servogroup_catch_Steppedplatform_1();delay_ms(3000);break;
-            case HEIGHT_2:
-                servogroup_catch_Steppedplatform_2();delay_ms(3000);break;
-            case HEIGHT_3:
-                servogroup_catch_Steppedplatform_3();delay_ms(3500);break;
+
+        switch (height) {
+        case HEIGHT_1:
+            servogroup_catch_Steppedplatform_1();
+            delay_ms(3000);
+            break;
+        case HEIGHT_2:
+            servogroup_catch_Steppedplatform_2();
+            delay_ms(3000);
+            break;
+        case HEIGHT_3:
+            servogroup_catch_Steppedplatform_3();
+            delay_ms(3500);
+            break;
         }
-				
+
         tell_claw_to_catch();
-        
-        switch(height){
-            case HEIGHT_1:
-                servogroup_Steppedplatform_1_to_storehouse();
-                delay_ms(2500);
-                break;
-            case HEIGHT_2:
-                servogroup_Steppedplatform_2_to_storehouse();
-                delay_ms(2500);
-                break;
-            case HEIGHT_3:
-                servogroup_Steppedplatform_3_to_storehouse();
-                delay_ms(2500);
-                break;
+
+        switch (height) {
+        case HEIGHT_1:
+            servogroup_Steppedplatform_1_to_storehouse();
+            delay_ms(2500);
+            break;
+        case HEIGHT_2:
+            servogroup_Steppedplatform_2_to_storehouse();
+            delay_ms(2500);
+            break;
+        case HEIGHT_3:
+            servogroup_Steppedplatform_3_to_storehouse();
+            delay_ms(2500);
+            break;
         }
-        
+
         tell_openmv_to_loosen();
-				delay_ms(500);  
-        IDLocation[i]=get_ball_id();  
+        delay_ms(500);
+        IDLocation[i] = get_ball_id();
     }
-		
-		baohu_stepped_blue:
-		
-		//servogroup_InitInit();
-		//delay_ms(2000);
-		/* ÏòÇ°½ø  Ö±µ½Æ½Ì¨±ßÔµ */
-    while(1) {
+
+baohu_stepped_blue:
+
+    /* å‘å‰è¿›  ç›´åˆ°å¹³å°è¾¹ç¼˜ */
+    while (1) {
         set_chassis_speed(3, -50, 0);
-        if(HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 0&&HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 1){
-					set_chassis_speed(0, 0, 0);
-					move_by_encoder(X_direct,-200);
-					servogroup_Steppedplatform_2_to_storehouse();
-					break;
-				}
+        if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_12) == 0 &&
+            HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_14) == 1) {
+            set_chassis_speed(0, 0, 0);
+            move_by_encoder(X_direct, -200);
+            servogroup_Steppedplatform_2_to_storehouse();
+            break;
+        }
     }
 }
 
-
 /**********************************************************************
-  * º¯ÊıÃû£ºCatch_Stripplatform
-  * ÃèÊö: ×¥È¡ÌõĞÎÆ½Ì¨µÄ¹ı³Ì
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šCatch_Stripplatform
+  * æè¿°: æŠ“å–æ¡å½¢å¹³å°çš„è¿‡ç¨‹
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void Catch_Stripplatform()
 {
-    for(int i=4;i<8;i++) {
+    for (int i = 4; i < 8; i++) {
         servogroup_catch_Stripplatform();
         delay_ms(2900);
         span(i);
         tell_openmv_to_distinguish_Strip();
-     
-        while(1) {
-            set_chassis_speed(0,5,0);
-            //Get_openmv(&openmv);
-            if (openmv.message == 0x01) break;
+
+        while (1) {
+            set_chassis_speed(0, 5, 0);
+            if (openmv.message == 0x01)
+                break;
         }
-  
-        set_chassis_speed(0,0,0);
-        while(1) {
-            //Get_openmv(&openmv);
-            if (openmv.message == 0x02) break;
-        } 
+
+        set_chassis_speed(0, 0, 0);
+        while (1) {
+            if (openmv.message == 0x02)
+                break;
+        }
         servogroup_Stripplatform_to_storehouse();
         delay_ms(1500);
         tell_openmv_to_loosen();
         delay_ms(1500);
-        IDLocation[i]=get_ball_id();     
+        IDLocation[i] = get_ball_id();
     }
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºCatch_disc
-  * ÃèÊö: ¸´Èü  ×¥È¡Ô²ÅÌ»ú
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šCatch_disc
+  * æè¿°: å¤èµ›  æŠ“å–åœ†ç›˜æœº
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
- void Catch_disc()
+void Catch_disc()
 {
-	//openmv.message = 0;
-    for(int i=2;i<7;i++){
-			openmv.message = 0;
+    for (int i = 2; i < 7; i++) {
+        openmv.message = 0;
         servogroup_catch_Stripplatform();
-				span(i);
+        span(i);
         delay_ms(1500);
         tell_openmv_to_distinguish_Strip();
-        
-//			  while(1) {
-//            //set_chassis_speed(0,5,0);
-//            Get_openmv(&openmv);
-//            if (openmv.message == 0x01) break;
-//        }
-			
-//				while(1) {
-////            //set_chassis_speed(0,5,0);
-////            //Get_openmv(&openmv);
-//           if (openmv.message == 0x01) break;
-//        }
-				
-				//openmv.message = 0;
-			
-        while(1) {
+
+        //            //set_chassis_speed(0,5,0);
+
+        ////            //set_chassis_speed(0,5,0);
+        ////            //Get_openmv(&openmv);
+
+        while (1) {
             Get_openmv(&openmv);
-            if (openmv.message == 0x02) break;
-        } 
-				openmv.message = 0;
+            if (openmv.message == 0x02)
+                break;
+        }
+        openmv.message = 0;
         servogroup_Stripplatform_to_storehouse();
         delay_ms(1500);
         tell_openmv_to_loosen();
         delay_ms(1500);
-        IDLocation[i]=get_ball_id();
+        IDLocation[i] = get_ball_id();
     }
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºfinal_Catch_disc_red
-  * ÃèÊö: ¾öÈü  ×¥È¡Ô²ÅÌ»ú
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šfinal_Catch_disc_red
+  * æè¿°: å†³èµ›  æŠ“å–åœ†ç›˜æœº
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void final_Catch_disc_red()
 {
-	int delay_wait_red = 2000;
-    for(int i=2;i<7;i++){
-				openmv.message = 0;
-        servogroup_catch_Stripplatform();//»úĞµ±ÛÌ§Éı
-				delay_ms(1000);
-        span(i);//¾Õ»¨ÅÌ×ªµ½¶ÔÓ¦¿ÓÎ»
-				delay_ms(delay_wait_red);
+    int delay_wait_red = 2000;
+    for (int i = 2; i < 7; i++) {
+        openmv.message = 0;
+        servogroup_catch_Stripplatform(); //æœºæ¢°è‡‚æŠ¬å‡
+        delay_ms(1000);
+        span(i); //èŠèŠ±ç›˜è½¬åˆ°å¯¹åº”å‘ä½
+        delay_ms(delay_wait_red);
         delay_wait_red -= 300;
-        tell_openmv_to_distinguish_Strip();//¸æËßopenmvÒÑÌ§Éı
-     
-        while(1) {
-            //set_chassis_speed(0,5,0);
+        tell_openmv_to_distinguish_Strip(); //å‘Šè¯‰openmvå·²æŠ¬å‡
+
+        while (1) {
             Get_openmv(&openmv);
-            if(openmv.message == 0x01) break;
+            if (openmv.message == 0x01)
+                break;
         }
-  
-        //set_chassis_speed(0,0,0);
-				//delay_ms(100);
-        while(1) {
+
+        while (1) {
             Get_openmv(&openmv);
-            if(openmv.message == 0x02) break;
-        } 
-				openmv.message = 0;
-        servogroup_Stripplatform_to_storehouse();//°ÑÇò·ÅÈë²Ö¿â
+            if (openmv.message == 0x02)
+                break;
+        }
+        openmv.message = 0;
+        servogroup_Stripplatform_to_storehouse(); //æŠŠçƒæ”¾å…¥ä»“åº“
         delay_ms(1500);
-				tell_openmv_to_loosen();//ËÉ¿ª×¦×Ó
-				delay_ms(500);
-        IDLocation[i]=get_ball_id();	//»ñÈ¡ÇòµÄIC¿¨µÄÊı¾İ
+        tell_openmv_to_loosen(); //æ¾å¼€çˆªå­
+        delay_ms(500);
+        IDLocation[i] = get_ball_id(); //è·å–çƒçš„ICå¡çš„æ•°æ®
     }
 }
 
 /**********************************************************************
-  * º¯ÊıÃû£ºfinal_Catch_disc_blue
-  * ÃèÊö: ¾öÈü  ×¥È¡Ô²ÅÌ»ú
-  * ²ÎÊı£ºÎŞ   
-  * ·µ»ØÖµ:ÎŞ
+  * å‡½æ•°åï¼šfinal_Catch_disc_blue
+  * æè¿°: å†³èµ›  æŠ“å–åœ†ç›˜æœº
+  * å‚æ•°ï¼šæ— 
+  * è¿”å›å€¼:æ— 
 ***********************************************************************/
 void final_Catch_disc_blue()
 {
-	int delay_wait_blue = 1000;
-    for(int i=2;i<7;i++){
-				openmv.message = 0;
+    int delay_wait_blue = 1000;
+    for (int i = 2; i < 7; i++) {
+        openmv.message = 0;
         servogroup_catch_disc_blue();
         span(i);
-				delay_ms(delay_wait_blue);
-				delay_wait_blue -=150;
-        
+        delay_ms(delay_wait_blue);
+        delay_wait_blue -= 150;
+
         tell_openmv_to_distinguish_Strip();
-     
-        while(1) {
-            //set_chassis_speed(0,5,0);
+
+        while (1) {
             Get_openmv(&openmv);
-            if(openmv.message == 0x01) break;
+            if (openmv.message == 0x01)
+                break;
         }
-  
-        //set_chassis_speed(0,0,0);
-				//delay_ms(100);
-        while(1) {
+
+        while (1) {
             Get_openmv(&openmv);
-            if(openmv.message == 0x02) break;
-        } 
-				openmv.message = 0;
+            if (openmv.message == 0x02)
+                break;
+        }
+        openmv.message = 0;
         servogroup_disc_to_storehouse_blue();
         delay_ms(2000);
         tell_openmv_to_catch_red_disc();
-				delay_ms(500);
-        IDLocation[i]=get_ball_id();
+        delay_ms(500);
+        IDLocation[i] = get_ball_id();
     }
 }
-
-
-
-
-    

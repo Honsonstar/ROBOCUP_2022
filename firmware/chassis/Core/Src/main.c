@@ -45,7 +45,7 @@
 #include "bsp_delay.h"
 #include "stack_transfer.h"
 #include "stake_task.h"
- 
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -123,78 +123,64 @@ int main(void)
   MX_USART1_UART_Init();
   MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
-  
-  /* ³õÊ¼»¯ÏµÍ³Ê±ÖÓµÎ´ð¶¨Ê±ÑÓÊ±¹¦ÄÜ*/
+
+  /* åˆå§‹åŒ–ç³»ç»Ÿæ—¶é’Ÿæ»´ç­”å®šæ—¶å»¶æ—¶åŠŸèƒ½*/
   delay_init();
-  
-  /* ³õÊ¼»¯Ê±¼äÖÜÆÚÄ£¿é*/
+
+  /* åˆå§‹åŒ–æ—¶é—´å‘¨æœŸæ¨¡å—*/
   HAL_TIM_Base_Start_IT(&htim6);
-  
-  /* ³õÊ¼»¯ÖÜ×ª¶æ»ú*/
+
+  /* åˆå§‹åŒ–å‘¨è½¬èˆµæœº*/
   Steering_Init(&turnover_steering);
-  
-  /*³õÊ¼»¯´®¿Ú2 DMA ½ÓÊÕÑ­¼£ÐÅÏ¢*/
+
+  /*åˆå§‹åŒ–ä¸²å£2 DMA æŽ¥æ”¶å¾ªè¿¹ä¿¡æ¯*/
   receive_trackboard_Init(&front_bar);
-  
-  /*³õÊ¼»¯´®¿Ú4 DMA ½ÓÊÕ¶þÎ¬ÂëÐÅÏ¢*/
+
+  /*åˆå§‹åŒ–ä¸²å£4 DMA æŽ¥æ”¶äºŒç»´ç ä¿¡æ¯*/
   receive_qrcode_Init(&qrcode);
-  
-  /*³õÊ¼»¯´®¿Ú5  ½ÓÊÕimu´«»Ø×ËÌ¬½ÇÐÅÏ¢*/
-  //receive_imu901_Init(&attitude);
-  
-  /*³õÊ¼»¯´®¿Ú7  ½ÓÊÕopenmv´«»ØµÄ¶¯×÷×´Ì¬*/
+
+  /* UART5 é¢„ç•™ç»™ IMUï¼Œå½“å‰è·¯çº¿æœªå¯ç”¨å§¿æ€æŽ¥æ”¶ã€‚ */
+
+  /*åˆå§‹åŒ–ä¸²å£7  æŽ¥æ”¶openmvä¼ å›žçš„åŠ¨ä½œçŠ¶æ€*/
   receive_openmv_Init(&openmv);
-  
-  /*³õÊ¼»¯´®¿Ú8  ½ÓÊÕats522Ä£¿é´«»ØIC¿¨ÐÅÏ¢*/
+
+  /*åˆå§‹åŒ–ä¸²å£8  æŽ¥æ”¶ats522æ¨¡å—ä¼ å›žICå¡ä¿¡æ¯*/
   receive_ats522_Init(&ats522);
-  
-  /* ³õÊ¼»¯ËÄ¸öµç»ú²¢Ê¹ÄÜ*/
+
+  /* åˆå§‹åŒ–å››ä¸ªç”µæœºå¹¶ä½¿èƒ½*/
   extern motor_t motor1;
   extern motor_t motor2;
   extern motor_t motor3;
   extern motor_t motor4;
- 
+
   motor1_Enable(&motor1);
   motor2_Enable(&motor2);
   motor3_Enable(&motor3);
   motor4_Enable(&motor4);
-  
-  /* ³õÊ¼»¯µç»ú×îÍâ²ãpidÊý¾Ý*/
+
+  /* åˆå§‹åŒ–ç”µæœºæœ€å¤–å±‚pidæ•°æ®*/
   extern pid_data_t motor1_pid_data;
   extern pid_data_t motor2_pid_data;
   extern pid_data_t motor3_pid_data;
   extern pid_data_t motor4_pid_data;
-  
+
   motor_pid_data_init(&motor1_pid_data);
   motor_pid_data_init(&motor2_pid_data);
   motor_pid_data_init(&motor3_pid_data);
   motor_pid_data_init(&motor4_pid_data);
-  
-  /* ³õÊ¼»¯Ñ­¼£pidÊý¾Ý*/
+
+  /* åˆå§‹åŒ–å¾ªè¿¹pidæ•°æ®*/
   extern pid_data_t track_pid_data;
   track_pid_data_init(&track_pid_data);
-  
-  /* ³õÊ¼»¯ÍÓÂÝÒÇpidÊý¾Ý*/
-  //extern pid_data_t imu_pid_data;
-  //imu_pid_data_init(&imu_pid_data);
- 
-  /* ¹Ø±ÕÍÓÂÝÒÇ*/
-  //set_imu_status(&attitude,false);
-  
-  /*¶þÎ¬Âë»Ö¸´ÓÃ»§Ä¬ÈÏÉèÖÃ*/
+
+  /*äºŒç»´ç æ¢å¤ç”¨æˆ·é»˜è®¤è®¾ç½®*/
   QR_restore_default();
-	
-	/* Ê¹ÄÜµ×ÅÌ*/
+
+  /* ä½¿èƒ½åº•ç›˜*/
   change_chassis_status(true);
-	
-	/* ³õÊ¼»¯¶¯×÷×é*/
-	//servogroup_InitInit(); 
-	
-	//delay_ms(2000);
-	/*Ñ¡ÔñºìÇò»¹ÊÇÀ¶Çò*/
-//	set_chassis_speed(0,10,0);
-	
-	blue_or_red();
+
+  /* PD14 é€‰æ‹©çº¢åŠåœºï¼ŒPD15 é€‰æ‹©è“åŠåœºã€‚ */
+  blue_or_red();
 
   /* USER CODE END 2 */
 
@@ -205,8 +191,6 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-		//printf("encoder=%d\n",encoder);
-		//HAL_Delay(1000);
   }
   /* USER CODE END 3 */
 }
@@ -279,55 +263,37 @@ void SystemClock_Config(void)
 /* USER CODE BEGIN 4 */
 
 /**********************************************************************
-  * º¯ÊýÃû£ºHAL_UARTEx_RxEventCallback
-  * ÃèÊö: ´®¿Ú½ÓÊÕÖÐ¶Ï»Øµ÷
-  * ²ÎÊý£º´®¿Ú¾ä±ú  ´«ÊäÊý¾Ý´óÐ¡
-  * ·µ»ØÖµ:ÎÞ
-***********************************************************************/
-//void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
-//    
-//    /*´®¿Ú5 ÖÐ¶Ï½ÓÊÕÒ»¸öÍÓÂÝÒÇ´«»Ø×Ö½Ú*/
-//	if(huart->Instance == attitude.huart->Instance){
-//        receive_imu901_IRQ(&attitude); 
-//	}
-//}
-
-/**********************************************************************
-  * º¯ÊýÃû£ºHAL_UARTEx_RxEventCallback
-  * ÃèÊö: ´®¿ÚDMA½ÓÊÕ
-  * ²ÎÊý£º´®¿Ú¾ä±ú  ´«ÊäÊý¾Ý´óÐ¡
-  * ·µ»ØÖµ:ÎÞ
+  * å‡½æ•°åï¼šHAL_UARTEx_RxEventCallback
+  * æè¿°: ä¸²å£DMAæŽ¥æ”¶
+  * å‚æ•°ï¼šä¸²å£å¥æŸ„  ä¼ è¾“æ•°æ®å¤§å°
+  * è¿”å›žå€¼:æ— 
 ***********************************************************************/
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
-	
-	/*´®¿Ú2 DMAÄ£Ê½½ÓÊÜÍØÕ¹°å´«»ØÊý¾Ý*/
+
+	/*ä¸²å£2 DMAæ¨¡å¼æŽ¥å—æ‹“å±•æ¿ä¼ å›žæ•°æ®*/
 		if(huart->Instance == USART2){
 			receive_trackboard_IRQ(&front_bar);
 			Get_trackboard(&front_bar);
 			Get_trackboard(&back_bar);
-			//Get_trackboard(&side_bar);
 		}
-    
-    /*´®¿Ú4 DMAÄ£Ê½½ÓÊÜ¶þÎ¬Âë´«»ØÊý¾Ý*/
+
+    /*ä¸²å£4 DMAæ¨¡å¼æŽ¥å—äºŒç»´ç ä¼ å›žæ•°æ®*/
     if(huart->Instance == qrcode.huart->Instance) {
-			  //printf("%d\r\n",Size);
         receive_qrcode_IRQ(&qrcode);
 				Get_qrcode(&qrcode);
     }
-    
-    /*´®¿Ú7 DMAÄ£Ê½½ÓÊÜopenmv´«»ØÊý¾Ý*/
+
+    /*ä¸²å£7 DMAæ¨¡å¼æŽ¥å—openmvä¼ å›žæ•°æ®*/
     if(huart->Instance == openmv.huart->Instance) {
         receive_openmv_IRQ(&openmv);
 				Get_openmv(&openmv);
     }
-    
-    /*´®¿Ú8 DMAÄ£Ê½½ÓÊÜats522´«»ØÊý¾Ý*/
+
+    /*ä¸²å£8 DMAæ¨¡å¼æŽ¥å—ats522ä¼ å›žæ•°æ®*/
     if(huart->Instance == ats522.huart->Instance) {
         receive_ats522_IRQ(&ats522);
     }
 }
-
-
 
 /* USER CODE END 4 */
 
