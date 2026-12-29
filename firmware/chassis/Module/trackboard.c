@@ -4,111 +4,44 @@
 #define START_BYTE_2 0x55 //帧头2
 #define END_BYTE 0x88     //帧尾
 
-/* 数据包最大信息长度 */
-#define TRACK_Rx_MAX_DATA_SIZE 7
+TRACKINGBOARD_t front_bar = {.id = FRONT_BAR};
+TRACKINGBOARD_t back_bar = {.id = BACK_BAR};
+TRACKINGBOARD_t side_bar = {.id = SIDE_BAR};
 
-/* 数据帧缓冲区空间交替使用 */
-#define TRACK_Rx_SPACE_SIZE 2
+static void unpack_bar(TRACKINGBOARD_t *bar, uint8_t bits)
+{
+    // 扩展板将第 1 路打包到最高位，第 8 路打包到最低位。
+    for (int i = 1; i <= 8; ++i) {
+        bar->ttl_msg[i] = (bits & (0x80u >> (i - 1))) != 0;
+    }
+}
 
-/* 定义并初始化接收循迹板信息结构体 */
-TRACKINGBOARD_t front_bar = {
-    .id = FRONT_BAR,
-    .ttl_msg = {0},
-    .div = 0,
-};
+/* 每一槽都能独立容纳完整的 DMA 请求，处理上一槽时继续接收。 */
+static uint8_t rx[2][14];
+static uint8_t active;
 
-TRACKINGBOARD_t side_bar = {
-    .id = SIDE_BAR,
-    .ttl_msg = {0},
-    .div = 0,
-};
+static void start_receive(UART_HandleTypeDef *port)
+{
+    HAL_UARTEx_ReceiveToIdle_DMA(port, rx[active], sizeof rx[active]);
+}
 
-TRACKINGBOARD_t back_bar = {
-    .id = BACK_BAR,
-    .ttl_msg = {0},
-    .div = 0,
-};
-
-/* 乒乓缓冲区*/
-uint8_t TRACK_Rx_BUF[TRACK_Rx_SPACE_SIZE][TRACK_Rx_MAX_DATA_SIZE] = {0};
-uint8_t TRACK_Rx_BUF_UPADTED = 0;
-uint8_t TRACK_Rx_bit = 0;
-
-/**********************************************************************
-  * 函数名：receive_trackboard_Init
-  * 描述: 初始化串口2 DMA
-  * 参数：循迹板信息结构体
-  * 返回值:无
-***********************************************************************/
 void receive_trackboard_Init(TRACKINGBOARD_t *trackboard)
 {
     trackboard->huart = &huart2;
-    HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart, (uint8_t *)&TRACK_Rx_BUF, 14);
+    start_receive(trackboard->huart);
 }
 
-/**********************************************************************
-  * 函数名：receive_trackboard_IRQ
-  * 描述: 串口DMA中断  利用乒乓缓冲区接收拓展板发送来的循迹信息
-  * 参数：循迹板信息结构体
-  * 返回值:无
-***********************************************************************/
-void receive_trackboard_IRQ(TRACKINGBOARD_t *trackboard)
+void receive_trackboard_IRQ(TRACKINGBOARD_t *trackboard, uint16_t size)
 {
-    TRACK_Rx_bit++;
-    TRACK_Rx_bit = TRACK_Rx_bit & 1; //每次DMA接收数据存储位置都在变化
-    TRACK_Rx_BUF_UPADTED = 1;
-    HAL_UARTEx_ReceiveToIdle_DMA(trackboard->huart, (uint8_t *)&TRACK_Rx_BUF[TRACK_Rx_bit], 14);
-}
+    const uint8_t *frame = rx[active];
+    active ^= 1u;
+    start_receive(trackboard->huart);
 
-/**********************************************************************
-  * 函数名：Get_trackboard
-  * 描述: 获取数据帧中的电平信息
-  * 参数：循迹板信息结构体
-  * 返回值:无
-***********************************************************************/
-void Get_trackboard(TRACKINGBOARD_t *trackboard)
-{
-    uint8_t pos = (TRACK_Rx_bit + 1) & 1; //切换到此时没有进行接收任务的数组空间
+    // 帧后可能跟有扩展板 printf 输出的 CR/LF。
+    if (size < 6 || frame[0] != START_BYTE_1 || frame[1] != START_BYTE_2 || frame[5] != END_BYTE)
+        return;
 
-    /*接收成功*/
-    if (TRACK_Rx_BUF_UPADTED == 1) {
-        /*帧头帧尾校验通过*/
-        if ((TRACK_Rx_BUF[pos][0] == START_BYTE_1) && (TRACK_Rx_BUF[pos][1] == START_BYTE_2) &&
-            (TRACK_Rx_BUF[pos][5] == END_BYTE)) {
-
-            if (trackboard->id == FRONT_BAR) {
-                trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][2] & 0x80);
-                trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][2] & 0x40);
-                trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][2] & 0x20);
-                trackboard->ttl_msg[4] = (TRACK_Rx_BUF[pos][2] & 0x10);
-                trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][2] & 0x08);
-                trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][2] & 0x04);
-                trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][2] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][2] & 0x01);
-            }
-
-            if (trackboard->id == BACK_BAR) {
-                trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][3] & 0x80);
-                trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][3] & 0x40);
-                trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][3] & 0x20);
-                trackboard->ttl_msg[4] = (TRACK_Rx_BUF[pos][3] & 0x10);
-                trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][3] & 0x08);
-                trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][3] & 0x04);
-                trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][3] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][3] & 0x01);
-            }
-
-            if (trackboard->id == SIDE_BAR) {
-                trackboard->ttl_msg[1] = (TRACK_Rx_BUF[pos][4] & 0x80);
-                trackboard->ttl_msg[2] = (TRACK_Rx_BUF[pos][4] & 0x40);
-                trackboard->ttl_msg[3] = (TRACK_Rx_BUF[pos][4] & 0x20);
-                trackboard->ttl_msg[4] = (TRACK_Rx_BUF[pos][4] & 0x10);
-                trackboard->ttl_msg[5] = (TRACK_Rx_BUF[pos][4] & 0x08);
-                trackboard->ttl_msg[6] = (TRACK_Rx_BUF[pos][4] & 0x04);
-                trackboard->ttl_msg[7] = (TRACK_Rx_BUF[pos][4] & 0x02);
-                trackboard->ttl_msg[8] = (TRACK_Rx_BUF[pos][4] & 0x01);
-            }
-            TRACK_Rx_BUF_UPADTED = 0; //更新接收事件
-        }
-    }
+    unpack_bar(&front_bar, frame[2]);
+    unpack_bar(&back_bar, frame[3]);
+    unpack_bar(&side_bar, frame[4]);
 }

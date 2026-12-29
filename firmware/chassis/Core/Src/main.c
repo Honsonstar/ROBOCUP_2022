@@ -66,7 +66,6 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-extern uint32_t waittime;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -262,37 +261,22 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
-/**********************************************************************
-  * 函数名：HAL_UARTEx_RxEventCallback
-  * 描述: 串口DMA接收
-  * 参数：串口句柄  传输数据大小
-  * 返回值:无
-***********************************************************************/
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size){
+/* DMA_NORMAL 同时报告半传输、空闲和完成事件。半传输时 DMA 仍占用当前槽。 */
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+  if (huart->RxState != HAL_UART_STATE_READY) {
+    return;
+  }
 
-	/*串口2 DMA模式接受拓展板传回数据*/
-		if(huart->Instance == USART2){
-			receive_trackboard_IRQ(&front_bar);
-			Get_trackboard(&front_bar);
-			Get_trackboard(&back_bar);
-		}
-
-    /*串口4 DMA模式接受二维码传回数据*/
-    if(huart->Instance == qrcode.huart->Instance) {
-        receive_qrcode_IRQ(&qrcode);
-				Get_qrcode(&qrcode);
-    }
-
-    /*串口7 DMA模式接受openmv传回数据*/
-    if(huart->Instance == openmv.huart->Instance) {
-        receive_openmv_IRQ(&openmv);
-				Get_openmv(&openmv);
-    }
-
-    /*串口8 DMA模式接受ats522传回数据*/
-    if(huart->Instance == ats522.huart->Instance) {
-        receive_ats522_IRQ(&ats522);
-    }
+  if (huart == &huart2) {
+    receive_trackboard_IRQ(&front_bar, Size);
+  } else if (huart == &huart4) {
+    receive_qrcode_IRQ(&qrcode, Size);
+  } else if (huart == &huart7) {
+    receive_openmv_IRQ(&openmv, Size);
+  } else if (huart == &huart8) {
+    receive_ats522_IRQ(&ats522, Size);
+  }
 }
 
 /* USER CODE END 4 */

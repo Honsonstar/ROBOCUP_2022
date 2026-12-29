@@ -6,14 +6,13 @@
 
 typedef struct {
     UART_HandleTypeDef *huart;
-    uint8_t message;
+    volatile uint8_t message;
     bool status;
 } QRCODE_t;
 
 extern QRCODE_t qrcode;
 
-void Get_qrcode(QRCODE_t *qrcode);
-void receive_qrcode_IRQ(QRCODE_t *qrcode);
+void receive_qrcode_IRQ(QRCODE_t *qrcode, uint16_t size);
 void receive_qrcode_Init(QRCODE_t *qrcode);
 void QR_trigger_1(void);
 void QR_restart(void);

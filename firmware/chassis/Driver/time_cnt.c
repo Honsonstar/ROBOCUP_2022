@@ -4,7 +4,7 @@
 volatile uint32_t TIME_ISR_CNT;
 
 //用于定时器控制行走距离
-uint32_t waittime = 0;
+volatile uint32_t waittime = 0;
 
 //系统时间
 Time_t Time_Sys;

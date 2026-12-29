@@ -17,14 +17,14 @@
 typedef struct {
     UART_HandleTypeDef *huart;
     uint8_t blockdata[16];
-    uint8_t ATQ;
+    uint16_t ATQ;
     uint8_t UID[4];
 } ATS522_t;
 
 extern ATS522_t ats522;
 
 void receive_ats522_Init(ATS522_t *ats522);
-void receive_ats522_IRQ(ATS522_t *ats522);
+void receive_ats522_IRQ(ATS522_t *ats522, uint16_t size);
 void Get_ats522(ATS522_t *ats522);
 
 void Clear_SendBUF(uint8_t *buf);

@@ -25,8 +25,6 @@ uint8_t idx = 1;
 void scan_qrcode()
 {
 
-    /************这一段千万不要不要不要不要加****************/
-    /************************************/
     switch (idx) {
     case 1:
         putBallOrder[2] = qrcode.message - 0x30 + 0x10;
@@ -79,14 +77,12 @@ int look_for_location(int z)
 ***********************************************************************/
 void put_3th(int i)
 {
-    int j, k;
-    k = 0;
+    int j;
     do {
         j = look_for_location(putBallOrder[i]);
         if (j != -1) {
             span(j);
             tell_claw_to_catch();
-            //					k++;
             servogroup_storehouse_to_floor_3();
             HAL_Delay(2000); //5和6之间时间一定要给够
             tell_openmv_to_loosen();
@@ -105,14 +101,12 @@ void put_3th(int i)
 ***********************************************************************/
 void put_2th(int i)
 {
-    int j, k;
-    k = 0;
+    int j;
     do {
         j = look_for_location(putBallOrder[i]);
         if (j != -1) {
             span(j);
             tell_claw_to_catch();
-            //					k++;
             servogroup_storehouse_to_floor_2();
             HAL_Delay(2000); //5和6之间时间一定要给够
             tell_openmv_to_loosen();
@@ -131,14 +125,12 @@ void put_2th(int i)
 ***********************************************************************/
 void put_1th(int i)
 {
-    int j, k;
-    k = 0;
+    int j;
     do {
         j = look_for_location(putBallOrder[i]);
         if (j != -1) {
             span(j);
             tell_claw_to_catch();
-            //					k++;
             servogroup_storehouse_to_floor_1();
             HAL_Delay(2000); //5和6之间时间一定要给够
             tell_openmv_to_loosen();

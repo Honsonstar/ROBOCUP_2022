@@ -1,117 +1,78 @@
 #include "ats522.h"
+#include <string.h>
 
 /***************************  Author:wincent  *************************/
 /***************************  date:2021 08    *************************/
 /*                  */
 
-/* ats522传回数据包最大信息长度 */
-#define ATS522_Rx_MAX_DATA_SIZE 54
-
-/* 数据帧缓冲区空间交替使用 */
-#define ATS522_Rx_SPACE_SIZE 2
-
-/* 乒乓缓冲区*/
-uint8_t ATS522_Rx_BUF[ATS522_Rx_SPACE_SIZE][ATS522_Rx_MAX_DATA_SIZE] = {0};
-uint8_t ATS522_Rx_BUF_UPADTED = 0;
-uint8_t ATS522_Rx_bit = 0;
-
-/* 定义ats522信息结构体 */
 ATS522_t ats522;
+static uint8_t ATS522_Tx_BUF[ATS522_Tx_MAX_DATA_SIZE];
+static volatile uint16_t received_size;
 
-/* 发送数据缓冲区 */
-uint8_t ATS522_Tx_BUF[ATS522_Tx_MAX_DATA_SIZE];
+/* 每一槽都能独立容纳完整的 DMA 请求，处理上一槽时继续接收。 */
+static uint8_t rx[2][108];
+static volatile uint8_t active;
 
-/* 发送命令流程 */
-static enum {
-    Request,
-    Anticoll,
-    Select,
-    Authkey,
-    Read,
-} Txstate = Request;
+static void start_receive(UART_HandleTypeDef *port)
+{
+    HAL_UARTEx_ReceiveToIdle_DMA(port, rx[active], sizeof rx[active]);
+}
 
-/**********************************************************************
-  * 函数名：receive_ats522_Init
-  * 描述: 初始化串口8 DMA
-  * 参数：ats522信息结构体
-  * 返回值:无
-***********************************************************************/
 void receive_ats522_Init(ATS522_t *ats522)
 {
     ats522->huart = &huart8;
-    HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart, (uint8_t *)&ATS522_Rx_BUF, 108);
+    start_receive(ats522->huart);
 }
 
-/**********************************************************************
-  * 函数名：receive_ats522_IRQ
-  * 描述: 串口DMA中断  利用乒乓缓冲区接收ats522传回信息
-  * 参数：ats522信息结构体
-  * 返回值:无
-***********************************************************************/
-void receive_ats522_IRQ(ATS522_t *ats522)
+void receive_ats522_IRQ(ATS522_t *ats522, uint16_t size)
 {
-    ATS522_Rx_bit++;
-    ATS522_Rx_bit = ATS522_Rx_bit & 1; //每次DMA接收数据存储位置都在变化
-    ATS522_Rx_BUF_UPADTED = 1;
-    HAL_UARTEx_ReceiveToIdle_DMA(ats522->huart, (uint8_t *)&ATS522_Rx_BUF[ATS522_Rx_bit], 108);
+    active ^= 1u;
+    start_receive(ats522->huart);
+
+    received_size = size;
 }
 
-/**********************************************************************
-  * 函数名：Get_ats522
-  * 描述: 解析ats522应答传回信息
-  * 参数：ats522信息结构体
-  * 返回值:无
-***********************************************************************/
+/* 模块应答由主循环在每一步指令后读取。先检查实际收包长度再取帧尾。 */
 void Get_ats522(ATS522_t *ats522)
 {
-    uint8_t pos = (ATS522_Rx_bit + 1) & 1; //切换到此时没有进行接收任务的数组空间
+    // 只在复制应答时屏蔽中断，防止下一次回调切换 DMA 槽。
+    uint8_t frame[sizeof rx[0]];
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    uint16_t size = received_size;
+    received_size = 0;
+    if (size < PRTCLEN || size > sizeof frame) {
+        __set_PRIMASK(mask);
+        return;
+    }
+    memcpy(frame, rx[active ^ 1u], size);
+    __set_PRIMASK(mask);
+
+    uint8_t len = frame[FRAMELEN];
+    if (len < PRTCLEN || len > size || len != frame[LENGTH] + PRTCLEN || frame[len - 1] != ETX ||
+        frame[CMDTYPE] != 0x02)
+        return;
+
     uint8_t bcc = 0;
-    if (ATS522_Rx_BUF_UPADTED == 1) {
-        if (ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN] - 1] == ETX) { //帧尾校验
-            if (ATS522_Rx_BUF[pos][FRAMELEN] == ATS522_Rx_BUF[pos][LENGTH] + PRTCLEN) { //帧长校验
-                /* 计算校验和 */
-                for (int i = 0; i < (ATS522_Rx_BUF[pos][FRAMELEN] - 2); i++) {
-                    bcc ^= ATS522_Rx_BUF[pos][i];
-                }
+    for (int i = 0; i < len - 2; ++i)
+        bcc ^= frame[i];
+    bcc = (uint8_t)~bcc;
+    if (frame[len - 2] != bcc)
+        return;
 
-                if (ATS522_Rx_BUF[pos][ATS522_Rx_BUF[pos][FRAMELEN] - 2] ==
-                    ((~bcc) & 0xFF)) {                         //校验和通过
-                    if (ATS522_Rx_BUF[pos][CMDTYPE] == 0X02) { //返回的类型是状态类型
-
-                        /* 请求应答  解析获得ATQ */
-                        if (ATS522_Tx_BUF[COMMAND] == 'A') {
-                            ats522->ATQ =
-                                (ATS522_Rx_BUF[pos][INFO]) | (ATS522_Rx_BUF[pos][INFO + 1] << 8);
-                        }
-
-                        /* 防碰撞应答 解析获得序列号UID */
-                        if (ATS522_Tx_BUF[COMMAND] == 'B') {
-                            for (int i = 0; i < 4; i++) {
-                                ats522->UID[3 - i] = ATS522_Rx_BUF[pos][INFO + 3 - i];
-                            }
-                        }
-
-                        /* 选择应答 无需解析返回数据 */
-                        if (ATS522_Tx_BUF[COMMAND] == 'C') {
-                        }
-
-                        /* 证实应答 无需解析返回数据 */
-                        if (ATS522_Tx_BUF[COMMAND] == 'F') {
-                        }
-
-                        /* 读取应答 解析获得块数据 */
-                        if (ATS522_Tx_BUF[COMMAND] == 'G' &&
-                            (ATS522_Rx_BUF[pos][FRAMELEN] == 0x16)) {
-                            for (int i = 0; i < 16; i++) {
-                                ats522->blockdata[i] = ATS522_Rx_BUF[pos][INFO + i];
-                            }
-                        }
-
-                        ATS522_Rx_BUF_UPADTED = 0;
-                    }
-                }
-            }
-        }
+    switch (ATS522_Tx_BUF[COMMAND]) {
+    case 'A':
+        if (frame[LENGTH] >= 2)
+            ats522->ATQ = frame[INFO] | (frame[INFO + 1] << 8);
+        break;
+    case 'B':
+        if (frame[LENGTH] >= sizeof ats522->UID)
+            memcpy(ats522->UID, frame + INFO, sizeof ats522->UID);
+        break;
+    case 'G':
+        if (frame[LENGTH] == sizeof ats522->blockdata)
+            memcpy(ats522->blockdata, frame + INFO, sizeof ats522->blockdata);
+        break;
     }
 }
 
@@ -296,6 +257,7 @@ uint8_t get_ball_id()
     Get_ats522(&ats522);
 
     Clear_SendBUF(ATS522_Tx_BUF);
+    ats522.blockdata[0] = 0; // 读卡失败时不要沿用上一颗球的编号。
     send_Read();
     HAL_Delay(110);
     Get_ats522(&ats522);

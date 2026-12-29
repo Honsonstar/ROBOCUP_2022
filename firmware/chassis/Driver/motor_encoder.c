@@ -20,7 +20,7 @@ extern motor_t motor2;
 extern motor_t motor3;
 extern motor_t motor4;
 
-int encoder = 0;
+volatile int encoder = 0;
 
 /**********************************************************************************************************
 *函 数 名: TIM5CaptureChannel1Callback

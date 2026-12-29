@@ -22,6 +22,7 @@ typedef struct {
 extern Time_t Time_Sys;
 
 extern volatile uint32_t TIME_ISR_CNT;
+extern volatile uint32_t waittime;
 
 void Get_Time_Period(Testime *Time_Lab);
 #endif

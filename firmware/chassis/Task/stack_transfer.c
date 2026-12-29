@@ -13,8 +13,6 @@
 
 bool if_ball = false;
 
-extern uint32_t waittime;
-
 extern uint8_t putBallOrder[9];
 
 int cnt = 0;
@@ -35,7 +33,6 @@ void scan_ball()
 {
     waittime = 400;
     while (waittime != 0) {
-        Get_openmv(&openmv);
         if (openmv.message == 0x01) {
             if_ball = true;
             break;

@@ -9,6 +9,6 @@ void TIM5CaptureChannel3Callback(void);
 void TIM3_IcOverflowCntCallback(void);
 void TIM5_IcOverflowCntCallback(void);
 
-extern int encoder;
+extern volatile int encoder;
 
 #endif

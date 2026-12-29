@@ -1,63 +1,31 @@
 #include "qrcode.h"
+#include <string.h>
 
 QRCODE_t qrcode;
 
-/* 数据包最大信息长度 */
-#define QRCODE_Rx_MAX_DATA_SIZE 9
+/* 每一槽都能独立容纳完整的 DMA 请求，处理上一槽时继续接收。 */
+static uint8_t rx[2][18];
+static uint8_t active;
 
-/* 数据帧缓冲区空间交替使用 */
-#define QRCODE_Rx_SPACE_SIZE 2
+static void start_receive(UART_HandleTypeDef *port)
+{
+    HAL_UARTEx_ReceiveToIdle_DMA(port, rx[active], sizeof rx[active]);
+}
 
-/* 乒乓缓冲区*/
-uint8_t QRCODE_Rx_BUF[QRCODE_Rx_SPACE_SIZE][QRCODE_Rx_MAX_DATA_SIZE] = {0};
-uint8_t QRCODE_Rx_BUF_UPADTED = 0;
-uint8_t QRCODE_Rx_bit = 0;
-
-/**********************************************************************
-  * 函数名：receive_qrcode_Init
-  * 描述: 初始化串口4 DMA
-  * 参数：二维码信息结构体
-  * 返回值:无
-***********************************************************************/
 void receive_qrcode_Init(QRCODE_t *qrcode)
 {
     qrcode->huart = &huart4;
-    HAL_UARTEx_ReceiveToIdle_DMA(qrcode->huart, (uint8_t *)&QRCODE_Rx_BUF, 18);
+    start_receive(qrcode->huart);
 }
 
-/**********************************************************************
-  * 函数名：receive_qrcode_IRQ
-  * 描述: 串口DMA中断  利用乒乓缓冲区接收二维码传回信息
-  * 参数：二维码信息结构体
-  * 返回值:无
-***********************************************************************/
-void receive_qrcode_IRQ(QRCODE_t *qrcode)
+void receive_qrcode_IRQ(QRCODE_t *qrcode, uint16_t size)
 {
-    QRCODE_Rx_bit++;
-    QRCODE_Rx_bit = QRCODE_Rx_bit & 1; //每次DMA接收数据存储位置都在变化
-    QRCODE_Rx_BUF_UPADTED = 1;
-    HAL_UARTEx_ReceiveToIdle_DMA(qrcode->huart, (uint8_t *)&QRCODE_Rx_BUF[QRCODE_Rx_bit], 18);
-}
+    const uint8_t *frame = rx[active];
+    active ^= 1u;
+    start_receive(qrcode->huart);
 
-/**********************************************************************
-  * 函数名：Get_qrcode
-  * 描述: 解析出二维码发回数据
-  * 参数：二维码信息结构体
-  * 返回值:无
-***********************************************************************/
-void Get_qrcode(QRCODE_t *qrcode)
-{
-    uint8_t pos = (QRCODE_Rx_bit + 1) & 1; //切换到此时没有进行接收任务的数组空间
-
-    if (QRCODE_Rx_BUF_UPADTED == 1) {
-        if (QRCODE_Rx_BUF[pos][0] == 'H' && QRCODE_Rx_BUF[pos][1] == 'E' &&
-            QRCODE_Rx_BUF[pos][2] == 'A' && QRCODE_Rx_BUF[pos][3] == 'D') {
-            if (QRCODE_Rx_BUF[pos][5] == 'T' && QRCODE_Rx_BUF[pos][6] == 'A' &&
-                QRCODE_Rx_BUF[pos][7] == 'I' && QRCODE_Rx_BUF[pos][8] == 'L') {
-                qrcode->message = QRCODE_Rx_BUF[pos][4]; //二维码传回的是字符类型
-                QRCODE_Rx_BUF_UPADTED = 0;               //更新接收事件
-            }
-        }
+    if (size >= 9 && memcmp(frame, "HEAD", 4) == 0 && memcmp(frame + 5, "TAIL", 4) == 0) {
+        qrcode->message = frame[4];
     }
 }
 

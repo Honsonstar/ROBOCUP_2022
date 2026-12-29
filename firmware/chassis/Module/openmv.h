@@ -6,15 +6,14 @@
 
 typedef struct {
     UART_HandleTypeDef *huart;
-    uint8_t message;
+    volatile uint8_t message;
     bool status;
 } OPENMV_t;
 
 extern OPENMV_t openmv;
 
 void receive_openmv_Init(OPENMV_t *openmv);
-void receive_openmv_IRQ(OPENMV_t *openmv);
-void Get_openmv(OPENMV_t *openmv);
+void receive_openmv_IRQ(OPENMV_t *openmv, uint16_t size);
 
 void tell_openmv_to_distinguish_Strip(void);
 void tell_openmv_to_distinguish_Stepped(void);

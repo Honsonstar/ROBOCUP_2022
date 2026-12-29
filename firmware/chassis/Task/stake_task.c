@@ -24,7 +24,6 @@ void pre_stake_task()
 
         while (1) {
             set_chassis_speed(0, 5, 0);
-            Get_openmv(&openmv);
             //||openmv.message == 0x1D||openmv.message == 0x1E||openmv.message == 0x1F
             //||openmv.message == 0x20) break;
         }
@@ -62,7 +61,6 @@ void final_stake_task()
 
         while (1) {
             set_chassis_speed(0, 5, 0);
-            Get_openmv(&openmv);
             if (openmv.message == 0x1A || openmv.message == 0x1B || openmv.message == 0x1C ||
                 openmv.message == 0x1D || openmv.message == 0x1E || openmv.message == 0x1F ||
                 openmv.message == 0x20)
@@ -111,7 +109,6 @@ void final_stake_task()
         tell_claw_to_catch();
 
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x02)
                 break;
         }

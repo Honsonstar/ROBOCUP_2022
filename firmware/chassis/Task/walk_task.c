@@ -19,8 +19,6 @@ int front_bar_sum = 0;
 int side_bar_sum = 0;
 int back_bar_sum = 0;
 
-extern uint32_t waittime;
-
 Testime Timer;
 
 extern uint8_t putBallOrder[9];
@@ -319,7 +317,7 @@ void walk_to_workspace_red()
     waittime = 128;
     while (waittime != 0) {
         set_chassis_speed(0, 40, 0);
-    } //这个循环怎么出来的？
+    } //TIM6 每 10 ms 将 waittime 减 1。
     set_chassis_speed(0, 0, 0);
     delay_ms(500);
 }
@@ -356,7 +354,7 @@ void walk_to_workspace_blue()
 void go_home_red()
 {
     int front_sum = 0;
-    set_track_status(&front_bar, false); //管循迹
+    set_track_status(&front_bar, false); //关闭循迹
     while (1) {
         set_chassis_speed(-30, 0, 0); //向后以30的速度行驶
         front_sum = front_bar.ttl_msg[3] + front_bar.ttl_msg[4] + front_bar.ttl_msg[5] +

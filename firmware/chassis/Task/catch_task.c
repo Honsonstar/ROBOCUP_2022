@@ -23,8 +23,6 @@ uint8_t height = 0;
 /*小球IC卡存储顺序*/
 uint8_t IDLocation[12] = {0};
 
-extern uint32_t waittime;
-
 /**********************************************************************
   * 函数名：Catch_Steppedplatform
   * 描述: 抓取阶梯平台的过程(红半场)
@@ -282,13 +280,7 @@ void Catch_disc()
         delay_ms(1500);
         tell_openmv_to_distinguish_Strip();
 
-        //            //set_chassis_speed(0,5,0);
-
-        ////            //set_chassis_speed(0,5,0);
-        ////            //Get_openmv(&openmv);
-
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x02)
                 break;
         }
@@ -320,13 +312,11 @@ void final_Catch_disc_red()
         tell_openmv_to_distinguish_Strip(); //告诉openmv已抬升
 
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x01)
                 break;
         }
 
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x02)
                 break;
         }
@@ -358,13 +348,11 @@ void final_Catch_disc_blue()
         tell_openmv_to_distinguish_Strip();
 
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x01)
                 break;
         }
 
         while (1) {
-            Get_openmv(&openmv);
             if (openmv.message == 0x02)
                 break;
         }
